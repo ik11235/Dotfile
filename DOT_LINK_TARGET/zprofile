@@ -1,3 +1,6 @@
 DOTHOME=${HOME}
 # shellcheck source=./.zsh.d/zprofile_global
 source "${DOTHOME}/.zsh.d/zprofile_global"
+
+# Hermes Agent — ensure ~/.local/bin is on PATH
+export PATH="$HOME/.local/bin:$PATH"
