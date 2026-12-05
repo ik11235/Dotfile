@@ -19,12 +19,26 @@ case $ANSWER in
   if [ "${OS_TYPE}" = "Darwin" ]; then
     # 実行環境がMacOSの場合のインストール処理
 
+    # brew の既定パス (Apple Silicon: /opt/homebrew, Intel: /usr/local) は
+    # インストール直後や初回セットアップ時の PATH に含まれないため、見つかれば shellenv で通す
+    load_brew_env() {
+      local brew_bin
+      for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [ -x "$brew_bin" ]; then
+          eval "$("$brew_bin" shellenv)"
+          return 0
+        fi
+      done
+      return 1
+    }
+
     # brewのインストールの有無をチェック
     # インストールされていない場合インストール
-    if ! type brew >/dev/null; then
+    if ! command -v brew >/dev/null 2>&1 && ! load_brew_env; then
       echo "not Install brew."
       echo "Start install brew"
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+      load_brew_env || { echo "Error: brew not found after install" >&2; exit 1; }
     fi
 
     # この処理の前にlink済みであるはずのBrewfileを元にinstall
