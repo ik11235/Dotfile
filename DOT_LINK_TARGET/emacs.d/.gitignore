@@ -11,3 +11,6 @@ network-security.data
 recentf
 
 custom.el
+
+# TRAMP の接続キャッシュ
+tramp

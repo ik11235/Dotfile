@@ -6,3 +6,7 @@ github-copilot/
 jgit/config
 
 gws/*
+
+# 実行時状態・鍵を誤コミットしないよう除外する
+.mono/
+colab-cli/
