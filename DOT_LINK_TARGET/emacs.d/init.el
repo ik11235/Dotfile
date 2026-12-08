@@ -26,7 +26,6 @@
     popwin
     google-translate
     yasnippet
-    ;;ruby-block
     php-mode
     flycheck
     web-mode
