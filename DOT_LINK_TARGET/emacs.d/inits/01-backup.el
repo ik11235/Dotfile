@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t -*-
 ;http://qiita.com/catatsuy/items/f9fad90fa1352a4d3161
 ;; create backup file in ~/.emacs.d/backup
 (setq make-backup-files t)

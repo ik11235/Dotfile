@@ -1,4 +1,4 @@
-;;; drill-instructor.el ---  Enforce key-bind of Emacs.
+;;; drill-instructor.el ---  Enforce key-bind of Emacs.  -*- lexical-binding: t -*-
 ;; -*- Mode: Emacs-Lisp -*-
 
 ;; Copyright (C) 2008-2014 by 101000code/101000LAB
