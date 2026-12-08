@@ -29,6 +29,7 @@ dotfile
   - 外部スキルは `npx skills add <repo> -g -s <name> -a claude-code -a codex -y` で追加し、スキル本体と `~/.agents/.skill-lock.json` をコミットする（ロックに載っているものが `skills` CLI 管理の外部スキル）
   - 更新は `npx skills update -g` → `git diff` で中身（特に `scripts/`）を確認してからコミットする
   - `skills` CLI を使わず手動で取り込んだ外部スキル（`grilling` / `grill-me`）はロックに載らない。出典とライセンスは各 `SKILL.md` の frontmatter `metadata.source` / `license-file` に記載し、更新は出典を見て手動で行う
+  - 外部スキルを追加したら（どちらの方法でも）、ルートの `.gitattributes` に `DOT_LINK_TARGET/agents/skills/<name>/** linguist-vendored` を追記し、GitHub の言語統計から除外する。外部の elisp などほかの取り込み物も同様に扱う
 - その他: `.editorconfig`, direnv, Brewfile (macOS)
 
 # インストール
