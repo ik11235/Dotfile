@@ -20,21 +20,15 @@
   '(
     ;; ここに使っているパッケージを書く。
     init-loader
-    helm
     markdown-mode
     magit
     popwin
     google-translate
     yasnippet
-    enh-ruby-mode
     ;;ruby-block
-    smartparens
-    auto-complete
     php-mode
     flycheck
-    helm-flycheck
     web-mode
-    org2blog
     editorconfig
     scss-mode
     open-junk-file
@@ -56,7 +50,6 @@
  ;; If there is more than one, they won't work right.
  '(google-translate-default-source-language "ja")
  '(google-translate-default-target-language "en")
- '(yas-prompt-functions '(my-yas/prompt))
  '(yas-trigger-key "TAB"))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
