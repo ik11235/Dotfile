@@ -45,14 +45,14 @@
       "updatedAt": "2026-12-08T04:33:03.563Z"
     },
     "yomiyasu": {
-      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
+      "commit": "bcc777b839e9ad0a3ca4cd83cbb888ddb700f022",
       "installedAt": "2026-10-16T10:12:56.000Z",
-      "skillFolderHash": "1ad18b0ff92f298e17e54d4890f69a6c04b0f347",
+      "skillFolderHash": "f0c71f48dc4f53b78ea5bfd4efd3e938847c2a70",
       "skillPath": "skills/yomiyasu/SKILL.md",
       "source": "nanaism/yomiyasu",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nanaism/yomiyasu.git",
-      "updatedAt": "2026-12-03T02:25:42.920Z"
+      "updatedAt": "2026-12-08T04:37:22.209Z"
     }
   },
   "version": 3
