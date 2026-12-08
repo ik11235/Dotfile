@@ -22,6 +22,28 @@
     "claude-code"
   ],
   "skills": {
+    "grill-me": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "installedAt": "2026-12-08T04:32:56.830Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-08T04:33:03.561Z"
+    },
+    "grilling": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "installedAt": "2026-12-08T04:32:56.833Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-08T04:33:03.563Z"
+    },
     "yomiyasu": {
       "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
       "installedAt": "2026-10-16T10:12:56.000Z",

@@ -1,3 +1,17 @@
+# Third-party licenses
+
+このリポジトリに同梱している第三者のファイルと、そのライセンスです。
+スキルディレクトリの中は `npx skills update` で上書きされるため、ライセンスの表示はここにまとめています。
+
+## mattpocock/skills
+
+- 出典: https://github.com/mattpocock/skills
+- 対象:
+  - `DOT_LINK_TARGET/agents/skills/grilling/`
+  - `DOT_LINK_TARGET/agents/skills/grill-me/`
+- ライセンス: MIT
+
+```text
 MIT License
 
 Copyright (c) 2026 Matt Pocock
@@ -19,3 +33,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
