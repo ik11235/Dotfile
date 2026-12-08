@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t -*-
 ;;emacs本体の設定
 
 ; ツールバーを消す

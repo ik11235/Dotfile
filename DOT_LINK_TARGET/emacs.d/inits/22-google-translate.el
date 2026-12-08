@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t -*-
 (require 'google-translate)
 
 (global-set-key "\C-xt" 'google-translate-at-point)
