@@ -1,10 +1,7 @@
 ;;; -*- lexical-binding: t -*-
 (require 'yasnippet)
 
-(setq yas-snippet-dirs
-      '("~/.emacs.d/snippets"
-        yas-installed-snippets-dir
-	))
+(setq yas-snippet-dirs '("~/.emacs.d/snippets"))
 (yas-global-mode 1)
 
 ;; 単語展開キーバインド (ver8.0から明記しないと機能しない)
