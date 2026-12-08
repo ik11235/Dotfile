@@ -1,1 +1,8 @@
 flake.lock merge=ours
+
+# 外部から取り込んだファイルを GitHub の言語統計から除外する
+# 外部スキルを追加したらここにも追記する
+DOT_LINK_TARGET/agents/skills/yomiyasu/** linguist-vendored
+DOT_LINK_TARGET/agents/skills/grilling/** linguist-vendored
+DOT_LINK_TARGET/agents/skills/grill-me/** linguist-vendored
+DOT_LINK_TARGET/emacs.d/site-lisp/** linguist-vendored
