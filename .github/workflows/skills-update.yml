@@ -42,6 +42,8 @@ jobs:
       - name: Summarize changes
         id: summary
         run: |
+          # バッククォートは Markdown のコード表記として出力するもので、展開させない
+          # shellcheck disable=SC2016
           changed=$(git status --porcelain -- DOT_LINK_TARGET/agents/skills \
             | sed -E 's#^.{3}DOT_LINK_TARGET/agents/skills/([^/]+).*#- `\1`#' | sort -u)
           {
