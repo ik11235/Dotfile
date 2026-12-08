@@ -18,8 +18,12 @@ link_dir_file() {
     # ファイルの場合、ln が失敗して set -e で以降のリンクが作られなくなる（再実行時に困る）。
     # -e はリンク先を辿るため、リンク先が消えた壊れたシンボリックリンクでは偽になる。
     # それも「既に存在する」として扱うため -L を先に見る（-e だけに整理しないこと）
+    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$path" ]; then
+      echo "${dest}: already linked, skip."
+      continue
+    fi
     if [ -L "$dest" ] || [ -e "$dest" ]; then
-      echo "${dest}: already exists, skip."
+      echo "[WARN] ${dest}: exists but is not a link to ${path}, skip. manual action required." >&2
       continue
     fi
     ln -sv "$path" "$dest"
