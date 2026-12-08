@@ -1,0 +1,72 @@
+name: skills-update
+
+# DOT_LINK_TARGET/agents/.skill-lock.json に載っている外部スキルを `skills` CLI で更新し、
+# 差分があれば PR を作る。中身（特に scripts/）は PR で確認してからマージする。
+
+on:
+  schedule:
+    # 毎週月曜 09:00 JST
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: skills-update
+  cancel-in-progress: false
+
+env:
+  # Dependabot では更新されないため、上げるときは手で変える
+  SKILLS_CLI_VERSION: 1.10.1
+  DO_NOT_TRACK: '1'
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      # `-g` は ~/.agents を対象にするため、リポジトリの実体へリンクする（手元と同じ構成）
+      - name: Link ~/.agents to the repository
+        run: ln -s "$GITHUB_WORKSPACE/DOT_LINK_TARGET/agents" "$HOME/.agents"
+
+      - name: Update skills
+        run: npx -y "skills@${SKILLS_CLI_VERSION}" update -g -y
+
+      - name: Summarize changes
+        id: summary
+        run: |
+          changed=$(git status --porcelain -- DOT_LINK_TARGET/agents/skills \
+            | sed -E 's#^.{3}DOT_LINK_TARGET/agents/skills/([^/]+).*#- `\1`#' | sort -u)
+          {
+            echo 'skills<<EOF'
+            echo "${changed:-- （スキル本体の変更なし）}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: chore/skills-update
+          delete-branch: true
+          commit-message: 外部スキルを skills CLI で更新
+          title: Update external skills
+          body: |
+            `npx skills update -g` による外部スキルの自動更新です。
+
+            ## 更新されたスキル
+
+            ${{ steps.summary.outputs.skills }}
+
+            ## マージ前に確認すること
+
+            - スキル本体の差分（特に `scripts/` の実行されるコード）に不審な変更がないか
+            - 上流で LICENSE の有無や条件が変わっていないか（`THIRD_PARTY_LICENSES.md` の更新が必要か）
+
+            ---
+            この PR は `.github/workflows/skills-update.yml` が作成しました。GITHUB_TOKEN で作成した PR では他の workflow（yamllint・shellcheck など）は自動で走りません。

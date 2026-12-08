@@ -28,6 +28,7 @@ dotfile
 - 共通 AI スキル: `~/.agents/skills/`。Claude Code の `~/.claude/skills` と Antigravity の `~/.gemini/config/skills` はこのディレクトリへのリンクで、Codex と同じスキル実体を参照する
   - 外部スキルは `npx skills add <repo> -g -s <name> -a claude-code -a codex -y` で追加し、スキル本体と `~/.agents/.skill-lock.json` をコミットする（ロックに載っているものが `skills` CLI 管理の外部スキル）
   - 更新は `npx skills update -g` → `git diff` で中身（特に `scripts/`）を確認してからコミットする
+  - 毎週月曜に GitHub Actions（`.github/workflows/skills-update.yml`）が同じ更新を実行し、差分があれば PR を作る。手動実行は `gh workflow run skills-update.yml`
   - 上流のスキルディレクトリに LICENSE が含まれない外部スキル（`grilling` / `grill-me`）は、ルートの `THIRD_PARTY_LICENSES.md` に出典と著作権表示・許諾文を記載する（スキルディレクトリ内は更新で上書きされるため）
   - 外部スキルを追加したら、ルートの `.gitattributes` に `DOT_LINK_TARGET/agents/skills/<name>/** linguist-vendored` を追記し、GitHub の言語統計から除外する。外部の elisp などほかの取り込み物も同様に扱う
 - その他: `.editorconfig`, direnv, Brewfile (macOS)
