@@ -90,7 +90,7 @@ theme:
             showSeparator: true
             compact: false
 pager:
-    diff: ""
+    diff: delta --side-by-side --wrap-max-lines unlimited
 confirmQuit: false
 showAuthorIcons: true
 smartFilteringAtLaunch: true
