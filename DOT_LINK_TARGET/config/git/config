@@ -19,6 +19,7 @@
 ########################################
 [core]
 	editor = nano
+	pager = delta
 	autocrlf = input
 	excludesfile = ~/.config/git/ignore
 	hooksPath = ~/.config/git/hooks
@@ -81,6 +82,14 @@
 	colorMoved = dimmed_zebra
 	renames = copies
 	mnemonicPrefix = true
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	side-by-side = false
+	line-numbers = true
 
 [branch]
 	sort = -committerdate
