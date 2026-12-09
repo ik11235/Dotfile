@@ -1,4 +1,6 @@
 prSections:
+    - title: Review Queue
+      filters: is:open project:ik11235/1
     - title: My Pull Requests
       filters: is:open author:@me
     - title: Needs My Review
