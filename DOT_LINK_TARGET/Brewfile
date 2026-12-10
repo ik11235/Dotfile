@@ -57,8 +57,6 @@ brew "jq"
 brew "make"
 # Mac App Store command-line interface
 brew "mas"
-# Replacement for ls, cp and other commands for object storage
-brew "minio-mc"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
 # Improved JPEG encoder
@@ -95,8 +93,6 @@ brew "scala"
 brew "scrcpy"
 # Proxy server that works as a poor man's VPN
 brew "sshuttle"
-# User interface to the TELNET protocol
-brew "telnet"
 # Text interface for Git repositories
 brew "tig"
 # Terminal multiplexer
@@ -182,7 +178,6 @@ cask "obsidian"
 cask "openscad@snapshot"
 # Self-hosted daemon for AI coding agents
 cask "paseo"
-cask "phantomjs"
 # Control your tools with a few keystrokes
 cask "raycast"
 # MySQL/MariaDB database management
