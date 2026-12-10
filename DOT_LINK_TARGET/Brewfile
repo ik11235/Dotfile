@@ -139,8 +139,6 @@ cask "claude-code@latest"
 cask "coderabbit"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
-# Write, edit, and chat about your code with AI
-cask "cursor"
 # Agentic IDE with AI agent command center
 cask "devin-desktop"
 # Voice and text chat software
@@ -195,8 +193,6 @@ cask "visual-studio-code@insiders"
 cask "vivaldi"
 # Multimedia player
 cask "vlc"
-# Rust-based terminal
-cask "warp"
 # Open-source version of the X.Org X Window System
 cask "xquartz"
 mas "Windows App", id: 1295203466
