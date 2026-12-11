@@ -24,6 +24,12 @@ sudo defaults write bluetoothaudiod "Enable AAC codec" -bool true
 ### https://news.mynavi.jp/article/osxhack-63/
 defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int 40
 
+# Rex のターミナルフォント（init.lua では設定できないため defaults で揃える）
+## iTerm2 の Powerlines プロファイルと同じ UDEV Gothic 35NF Bold 14pt
+defaults write com.superlogical.rex Workspace.terminalFontName -string "UDEV Gothic 35NF"
+defaults write com.superlogical.rex Workspace.terminalFontStyle -string "Bold"
+defaults write com.superlogical.rex Workspace.terminalFontPointSize -float 14
+
 # Mission Control
 ## 左下 → 画面ロック
 defaults write com.apple.dock wvous-bl-corner -int 13
