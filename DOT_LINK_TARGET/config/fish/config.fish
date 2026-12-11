@@ -47,11 +47,10 @@ set GHQ_SELECTOR $AVAILABLE_FUZZY_FINDER
 # bobthefish の ruby バージョン表示を OFF に (もともと asdf との組み合わせで出ていた表示。asdf 撤去後も不要)
 set -g theme_display_ruby no
 
-## kubernetesのcontextとnamespaceを出す
-### https://zenn.dev/tawachan/scraps/2f6884e68fc489
-### TODO: 常に出るの邪魔なので管理系のディレクトリに入ったときだけonにしたい
-set -g theme_display_k8s_context yes
-set -g theme_display_k8s_namespace yes
+## kubernetes の context / namespace 表示は既定で OFF
+### 必要なディレクトリの .envrc で direnv から有効化する:
+###   export theme_display_k8s_context=yes
+###   export theme_display_k8s_namespace=yes
 
 # === ユーティリティ関数 ===
 
