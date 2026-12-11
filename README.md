@@ -31,6 +31,7 @@ dotfile
   - 毎週月曜に GitHub Actions（`.github/workflows/skills-update.yml`）が同じ更新を実行し、差分があれば PR を作る。手動実行は `gh workflow run skills-update.yml`
   - 上流のスキルディレクトリに LICENSE が含まれない外部スキル（`grilling` / `grill-me`）は、ルートの `THIRD_PARTY_LICENSES.md` に出典と著作権表示・許諾文を記載する（スキルディレクトリ内は更新で上書きされるため）
   - 外部スキルを追加したら、ルートの `.gitattributes` に `DOT_LINK_TARGET/agents/skills/<name>/** linguist-vendored` を追記し、GitHub の言語統計から除外する。外部の elisp などほかの取り込み物も同様に扱う
+  - `rex` スキルと `~/.claude/settings.json` の SessionStart フック（`rex __internal session-start …`）は `rex skill setup` が生成したもの。`skills` CLI の管理外（ロックに載らず週次更新の対象外）で、削除は `rex skill remove`。スキル本体は Rex CLI のガイドを呼ぶだけの stub なので Rex の更新に追従不要。Rex が無い環境ではフックは何もせず終わる。別マシンで `rex skill setup` を再実行したらフックが重複していないか diff を確認する
 - その他: `.editorconfig`, direnv, Brewfile (macOS)
 
 # インストール
