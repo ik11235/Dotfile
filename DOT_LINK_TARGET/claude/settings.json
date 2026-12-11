@@ -214,6 +214,13 @@
     "enabled": true,
     "mode": "hold"
   },
+  "sandbox": {
+    "network": {
+      "allowUnixSockets": [
+        "~/Library/Application Support/rex/server.sock"
+      ]
+    }
+  },
   "showThinkingSummaries": true,
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
