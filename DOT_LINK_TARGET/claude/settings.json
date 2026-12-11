@@ -29,6 +29,9 @@
       "Bash(rtk git log *)",
       "Bash(rtk ls *)",
       "Bash(rtk stat *)",
+      "Bash(rtk grep *)",
+      "Bash(rtk jq *)",
+      "Bash(rtk read *)",
       "Read(//tmp/commit-draft-*)",
       "Read(//private/tmp/commit-draft-*)",
       "Edit(//tmp/commit-draft-*)",
@@ -195,7 +198,6 @@
     }
   },
   "language": "japanese",
-  "autoCompactWindow": 400000,
   "autoUpdatesChannel": "stable",
   "tui": "default",
   "voice": {
