@@ -1,4 +1,4 @@
 - 常に日本語で簡潔に応答する
 - ブランチ作業は元の working tree を切り替えず `git worktree` を使い、完了後に削除する
 - Todoist の書き込みは「claude code」（`TODOIST_CLAUDE_PROJECT_ID`）配下のみ。他は原則 Read-Only で、書き込み前に明示確認を取る
-- Rex 端末でラベルを付けるときは、起動時の案内にある `rex session rename <label>` に加えて、同じラベルで `rex window rename <label>` も実行し、自分のタブもリネームする（セッションは全タブ共有のため）
+- Rex 端末でラベルを付けるときは、起動時の案内にある `rex session rename <label>` に加えて、同じラベルで `rex window rename <label>` も実行し、自分のタブもリネームする（セッションは全タブ共有のため）。作業を終えて抜けるときは `rex window rename ""` でタブ名を既定に戻す（セッション名は他タブと共有なので戻さない。空にするとランダム名になる）
