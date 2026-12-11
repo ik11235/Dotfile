@@ -7,3 +7,9 @@ eval "$(mise activate zsh)"
 
 ## direnv
 eval "$(direnv hook zsh)"
+
+# マシン固有の設定（remote_session_auto_attach の呼び出し等）
+if [ -f "${DOTHOME}/.zsh.d/zshrc_linux_private" ]; then
+  # shellcheck source=./zshrc_linux_private
+  source "${DOTHOME}/.zsh.d/zshrc_linux_private"
+fi

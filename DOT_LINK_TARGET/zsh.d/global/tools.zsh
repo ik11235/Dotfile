@@ -1,13 +1,17 @@
 # 外部ツール連携（tmux、fuzzy finder等）
 
-## ログイン時にtmux自動アタッチする関数
-### zshrc_*_privateで呼び出すことを想定
-function tmux_auto_attach () {
-  ## https://qiita.com/ssh0/items/a9956a74bff8254a606a
-  ### $PERCOL=/usr/local/bin/peco
-
+## SSH ログイン時にセッションへ自動アタッチする関数
+### zshrc_*_private で呼び出すことを想定（mac では exec fish より前に呼ばれる）
+### zmx があれば zmx、無ければ tmux を使う。引数はセッション名（既定: default）
+### タブ・分割はローカルのターミナル（Rex 等）に任せ、リモートはセッション保持だけを担う
+function remote_session_auto_attach () {
   # https://qiita.com/abcang/items/e427d9e4ff8d8e5f0c31
-  if [[ -n "${REMOTEHOST}${SSH_CONNECTION}" && -z "$TMUX" && -z "$STY" ]]; then
+  if [[ -n "${REMOTEHOST}${SSH_CONNECTION}" && -z "$TMUX" && -z "$STY" && -z "$ZMX_SESSION" ]]; then
+    local session="${1:-default}"
+    # mac では mise activate より前に呼ばれるため、PATH に無ければ mise の install 先を引く
+    local zmx_bin
+    zmx_bin=$(command -v zmx || mise which zmx 2>/dev/null)
+
     function confirm {
       MSG=$1
         while :
@@ -24,15 +28,22 @@ function tmux_auto_attach () {
         done
     }
 
-    option=""
-    if tmux has-session && tmux list-sessions; then
-        echo "tmux attached session "
-        option="attach"
+    if [[ -n "$zmx_bin" ]]; then
+      "$zmx_bin" list
+      echo "zmx attach ${session}"
+      "$zmx_bin" attach "$session"
+    elif (( $+commands[tmux] )); then
+      tmux new-session -A -s "$session"
     else
-        echo "tmux created new session"
+      return
     fi
-    tmux $option && confirm "exit?" && exit
+    confirm "exit?" && exit
   fi
+}
+
+## 旧名。既存の zshrc_*_private からの呼び出し用
+function tmux_auto_attach () {
+  remote_session_auto_attach "$@"
 }
 
 # 有効なfuzzy finderを自動選択
