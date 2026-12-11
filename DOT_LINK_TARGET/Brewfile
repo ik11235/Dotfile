@@ -178,6 +178,8 @@ cask "openscad@snapshot"
 cask "paseo"
 # Control your tools with a few keystrokes
 cask "raycast"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # MySQL/MariaDB database management
 cask "sequel-ace"
 cask "skitch"
