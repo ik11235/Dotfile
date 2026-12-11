@@ -31,6 +31,8 @@ defaults write com.superlogical.rex Workspace.terminalFontStyle -string "Bold"
 defaults write com.superlogical.rex Workspace.terminalFontPointSize -float 14
 # 左 Option を alt として送る（fish の alt-s / alt-x 等を使うため。右 Option は特殊文字入力に残す）
 defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
+# ドラッグで選択した文字列を自動でクリップボードにコピーする（tmux の操作感に合わせる）
+defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
 
 # Mission Control
 ## 左下 → 画面ロック
