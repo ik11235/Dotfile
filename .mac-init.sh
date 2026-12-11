@@ -29,6 +29,8 @@ defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int
 defaults write com.superlogical.rex Workspace.terminalFontName -string "UDEV Gothic 35NF"
 defaults write com.superlogical.rex Workspace.terminalFontStyle -string "Bold"
 defaults write com.superlogical.rex Workspace.terminalFontPointSize -float 14
+# 左 Option を alt として送る（fish の alt-s / alt-x 等を使うため。右 Option は特殊文字入力に残す）
+defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
 
 # Mission Control
 ## 左下 → 画面ロック
