@@ -14,7 +14,7 @@ dotfile
 
 # 管理対象
 
-- シェル: zsh / fish (起動は zsh、対話 TTY では `exec fish` する。IDE 統合ターミナル / Warp 等は zsh のまま)
+- シェル: zsh / fish (起動は zsh、対話 TTY では `exec fish` する。IDE 統合ターミナル等は zsh のまま)
 - バージョンマネージャ: mise (旧 asdf / `tool-versions` は撤去済み、mise の global config は `DOT_LINK_TARGET/config/mise/config.toml`)
 - エディタ: Emacs (パッケージ一覧は `DOT_LINK_TARGET/emacs.d/init.el` の `installing-package-list` を参照)
 - ターミナル: Rex (`~/.config/rex/init.lua`。アプリは Brewfile の cask `rex-app`)。SSH 先のセッション保持は zmx（mise で導入。無いホストは tmux にフォールバック）。接続先で `zshrc_{mac,linux}_private` から `remote_session_auto_attach` を呼ぶと、SSH ログイン時に自動アタッチする
