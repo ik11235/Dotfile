@@ -158,6 +158,16 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$HOME/.agents/hooks/block-branch-switch-in-main-tree.py\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "rtk hook claude"
           }
         ]
