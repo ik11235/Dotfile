@@ -80,11 +80,3 @@ if test (uname -s) = "Darwin" && type arch > /dev/null
         exec arch -arch $arch "$SHELL"
     end
 end
-
-# === アプリ固有 ===
-
-# Warpify SubShell
-## https://docs.warp.dev/features/subshells
-if set -q WARP_IS_LOCAL_SHELL_SESSION
-    printf '\eP$f{"hook": "SourcedRcFileForWarp", "value": { "shell": "fish"}}\x9c'
-end

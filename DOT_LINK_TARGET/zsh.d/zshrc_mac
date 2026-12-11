@@ -41,7 +41,6 @@ should_exec_fish() {
     vscode) return 1 ;;  # VS Code / Cursor
   esac
   [[ -n "$VSCODE_PID" ]] && return 1                  # VS Code (TERM_PROGRAM 未設定時のフォールバック)
-  [[ -n "$WARP_IS_LOCAL_SHELL_SESSION" ]] && return 1 # Warp
   [[ -n "$INTELLIJ_ENVIRONMENT_READER" ]] && return 1 # IntelliJ 系 (JetBrains)
 
   return 0
