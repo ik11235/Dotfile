@@ -1,4 +1,4 @@
-# 別のマシンから操作しているときだけ、カーソルの色をホストごとの色にし、タブ名の先頭にホスト名を付ける。
+# 別のマシンから操作しているときだけ、カーソルの色とプロンプト先頭のホスト名をホストごとの色で出す。
 # どのホストでコマンドを打っているか取り違えないための目印。手元のマシンでは既定のまま。
 #
 # 「別のマシンから操作している」の判定 (プロンプトごと):
@@ -72,15 +72,15 @@ function __host_ind_on_preexec --on-event fish_preexec
     printf '\e]12;%s\a' (__host_ind_color $host)
 end
 
-# タブ名 (端末タイトル) の先頭にホスト名を付ける。fish_title はプラグイン (bobthefish) 管理なので包む
-if functions -q fish_title
-    functions -c fish_title __host_ind_orig_fish_title
+# プロンプトの先頭にホスト名をホストの色で出す。fish_prompt はプラグイン (bobthefish) 管理なので包む
+if functions -q fish_prompt
+    functions -c fish_prompt __host_ind_orig_fish_prompt
 end
-function fish_title
-    set -q __host_ind_label; and echo -ns $__host_ind_label ': '
-    if functions -q __host_ind_orig_fish_title
-        __host_ind_orig_fish_title $argv
-    else
-        echo -ns (status current-command) ' ' (prompt_pwd)
+function fish_prompt
+    if set -q __host_ind_label
+        set_color -o $__host_ind_self_color
+        echo -n "$__host_ind_label "
+        set_color normal
     end
+    functions -q __host_ind_orig_fish_prompt; and __host_ind_orig_fish_prompt $argv
 end
