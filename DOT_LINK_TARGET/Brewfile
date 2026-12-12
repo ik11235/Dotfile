@@ -69,6 +69,8 @@ brew "mysql"
 brew "nkf"
 # Port scanning utility for large networks
 brew "nmap"
+# Create, run, and share large language models (LLMs)
+brew "ollama"
 # Development kit for the Java programming language
 brew "openjdk"
 # Multithreaded PNG optimizer written in Rust
