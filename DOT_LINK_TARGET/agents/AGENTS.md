@@ -2,3 +2,4 @@
 - ブランチ作業は元の working tree を切り替えず `git worktree` を使い、完了後に削除する
 - Todoist の書き込みは「claude code」（`TODOIST_CLAUDE_PROJECT_ID`）配下のみ。他は原則 Read-Only で、書き込み前に明示確認を取る
 - Rex 端末でラベルを付けるときは、起動時の案内にある `rex session rename <label>` に加えて、同じラベルで `rex window rename <label>` も実行し、自分のタブもリネームする（セッションは全タブ共有のため）。作業を終えて抜けるときは `rex window rename ""` でタブ名を既定に戻す（セッション名は他タブと共有なので戻さない。空にするとランダム名になる）
+- Web 取得ツール（WebFetch など）が 402/403・bot チャレンジ・本文空（JS 必須の SPA）で失敗したら、シェルから `obscura --stealth fetch '<URL>' --dump markdown 2>/dev/null | head -c 30000` で取り直す（`~/.local/bin/obscura`。stealth 版の公式リリース。Homebrew 版は stealth なし）。サンドボックス内では取得先ホストの通信許可を付ける。ログイン誘導だけが返ったら失敗扱い。使わないのは、本人やブリーフが「bot 対策を回避しない」と明示したとき、ログインや支払いが要る本文、大量収集のとき
