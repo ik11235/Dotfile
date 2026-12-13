@@ -107,6 +107,8 @@ brew "wakatime-cli"
 brew "wakeonlan"
 # Watch files and take action when they change
 brew "watchman"
+# Internet file retriever
+brew "wget"
 # Port of OpenAI's Whisper model in C/C++
 brew "whisper.cpp"
 # PDF viewer
