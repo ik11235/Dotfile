@@ -1,0 +1,11 @@
+# ~/.config/zed は prompts/ 配下の LMDB などの実行時状態が生成されるため、
+# 管理対象の設定ファイルだけを列挙する
+*
+!/.gitignore
+!/settings.json
+!/keymap.json
+!/tasks.json
+!/snippets/
+!/snippets/**
+!/themes/
+!/themes/**
