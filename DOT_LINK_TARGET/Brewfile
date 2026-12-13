@@ -201,4 +201,6 @@ cask "vivaldi"
 cask "vlc"
 # Open-source version of the X.Org X Window System
 cask "xquartz"
+# Multiplayer code editor
+cask "zed"
 mas "Windows App", id: 1295203466

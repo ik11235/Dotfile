@@ -16,7 +16,7 @@ dotfile
 
 - シェル: zsh / fish (起動は zsh、対話 TTY では `exec fish` する。IDE 統合ターミナル等は zsh のまま)
 - バージョンマネージャ: mise (旧 asdf / `tool-versions` は撤去済み、mise の global config は `DOT_LINK_TARGET/config/mise/config.toml`)
-- エディタ: Emacs (パッケージ一覧は `DOT_LINK_TARGET/emacs.d/init.el` の `installing-package-list` を参照)
+- エディタ: Emacs (パッケージ一覧は `DOT_LINK_TARGET/emacs.d/init.el` の `installing-package-list` を参照)、Zed (`~/.config/zed/settings.json`、アプリは Brewfile の cask `zed`)
 - ターミナル: Rex (`~/.config/rex/init.lua`。アプリは Brewfile の cask `rex-app`)。SSH 先のセッション保持は zmx（mise で導入。無いホストは tmux にフォールバック）。接続先で `zshrc_{mac,linux}_private` から `remote_session_auto_attach` を呼ぶと、SSH ログイン時に自動アタッチする
 - Git / GitHub CLI: `~/.config/git/config`, `~/.config/gh/config.yml`
 - AI エージェント共通の指示: `~/.agents/AGENTS.md`。Claude Code の `~/.claude/CLAUDE.md`、Codex の `~/.codex/AGENTS.md`、Antigravity の `~/.gemini/AGENTS.md` はすべてこのファイルへのリンク。ツール固有の記述はここに書かず、Claude Code なら `~/.claude/rules/` に置く（例: RTK の説明 `rules/rtk.md`。user-level rule として全プロジェクトで読み込まれる）
