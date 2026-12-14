@@ -215,9 +215,18 @@
     "mode": "hold"
   },
   "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [
+      "adb"
+    ],
     "network": {
       "allowUnixSockets": [
         "~/Library/Application Support/rex/server.sock"
+      ],
+      "allowedDomains": [
+        "github.com",
+        "api.github.com"
       ]
     }
   },
