@@ -34,25 +34,25 @@
       "updatedAt": "2026-12-08T04:33:03.561Z"
     },
     "grilling": {
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
       "installedAt": "2026-12-08T04:32:56.833Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
+      "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-08T04:33:03.563Z"
+      "updatedAt": "2026-12-14T12:59:38.719Z"
     },
     "yomiyasu": {
-      "commit": "bcc777b839e9ad0a3ca4cd83cbb888ddb700f022",
+      "commit": "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b",
       "installedAt": "2026-10-16T10:12:56.000Z",
-      "skillFolderHash": "f0c71f48dc4f53b78ea5bfd4efd3e938847c2a70",
+      "skillFolderHash": "da257e89cc8d72535fd37c6deb46fadea22ddf84",
       "skillPath": "skills/yomiyasu/SKILL.md",
       "source": "nanaism/yomiyasu",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nanaism/yomiyasu.git",
-      "updatedAt": "2026-12-08T04:37:22.209Z"
+      "updatedAt": "2026-12-14T12:59:40.081Z"
     }
   },
   "version": 3
