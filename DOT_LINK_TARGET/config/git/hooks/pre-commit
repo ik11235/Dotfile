@@ -9,11 +9,15 @@ source "$(dirname "$0")/_local-hook-exec"
 
 # https://dev.classmethod.jp/etc/git_aws_access_key/
 ## AWSアクセスキーをgitに誤って登録しないようにする
-
-GREP_RESULT=$(git diff --cached | grep KEY | grep AKIA)
-if [ -n "${GREP_RESULT}" ]; then
-  echo 'AWS_ACCESS_KEY might be in this index. Please check with git diff --cached'
-  echo "${GREP_RESULT}"
+## 単語の有無ではなく実際のキーの形式で判定する（この検査コード自体を含むログ等を誤検知しないため）。
+## 追加行(+)のみチェックし、キーを削除するコミットは許容する。
+## 該当行を出力すると端末や会話ログにキーが残るため、件数だけを表示する
+AWS_KEY_ID_RE='(AKIA|ASIA)[0-9A-Z]{16}'
+## JSON 内でエスケープされた引用符 (\") を挟む形式も拾う
+AWS_SECRET_RE='[Ss][Ee][Cc][Rr][Ee][Tt]_?([Aa][Cc][Cc][Ee][Ss][Ss])?_?[Kk][Ee][Yy][\\"'"'"' ]*[:=][\\"'"'"' ]*[A-Za-z0-9/+]{40}'
+AWS_KEY_HITS=$(git diff --cached | LC_ALL=C grep '^+' | LC_ALL=C grep -v '^+++ ' | LC_ALL=C grep -cE "${AWS_KEY_ID_RE}|${AWS_SECRET_RE}")
+if [ "${AWS_KEY_HITS}" -gt 0 ]; then
+  echo "AWS credentials might be in this index (${AWS_KEY_HITS} lines). Please check with git diff --cached"
   exit 1
 fi
 
