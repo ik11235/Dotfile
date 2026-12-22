@@ -83,11 +83,14 @@ git diff           -- ':/' ':(exclude)*.jsonl' ':(exclude)*.lock' | head -c 2000
 
 #### 秘密情報の軽量チェック
 
-フル差分を取得したついでに、staged差分に対し秘密情報の混入を安くスキャンする:
+コミット対象に秘密情報が混ざっていないかを安くスキャンする。このskillはたいていステージ前に動くので、`--cached` だけを見ると空振りし、「ヒットなし」に見えてしまう。`HEAD` との差分と、`git diff` に出ない新規ファイル（`git status` の `??`。ルートの絶対パスを付けて渡す）の両方を見る:
 
 ```bash
-git diff --cached | grep -inE 'api[_-]?key|secret|password|passwd|token|BEGIN [A-Z ]*PRIVATE KEY' | head -20
+git diff HEAD -- ':/' ':(top,exclude)*.jsonl' ':(top,exclude)*.lock' | grep -inE 'api[_-]?key|secret|password|passwd|token|BEGIN [A-Z ]*PRIVATE KEY' | head -20
+grep -rinE --exclude='*.jsonl' --exclude='*.lock' 'api[_-]?key|secret|password|passwd|token|BEGIN [A-Z ]*PRIVATE KEY' <新規ファイル...> | head -20
 ```
+
+コミット対象が `*.jsonl`・`*.lock` だけなら省略してよい。その場合は、スキャンしていないことを出力に一言書く。
 
 ヒットがあれば commit-draft の出力時にユーザーへ警告する（後述）。ヒットが多数・判断に迷う・コード変更を含む重要コミットの場合に**限って**、`commit-reviewer` サブエージェントを起動して第三者レビューを依頼する。日常的なノート・ログ更新では起動しない（毎回サブエージェントを焚くとトークンと時間の無駄になるため）。
 
