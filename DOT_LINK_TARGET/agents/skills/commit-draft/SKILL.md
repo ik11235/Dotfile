@@ -71,11 +71,11 @@ ls "$ROOT"/lefthook.yml "$ROOT"/.husky/prepare-commit-msg 2>/dev/null
 
 **内容を読むもの:** 上記以外の、ソース・ドキュメント・設定の実質的な変更。
 
-フル差分は除外pathspecで取得し、保険でバイト上限を付ける（除外パターンはリポジトリの生成物に応じて調整する）:
+フル差分は除外pathspecで取得し、保険でバイト上限を付ける（除外パターンはリポジトリの生成物に応じて調整する。`top` を外すとカレントディレクトリ基準になり、サブディレクトリから実行したときにルート側のファイルが除外されない）:
 
 ```bash
-git diff --cached -- ':/' ':(exclude)*.jsonl' ':(exclude)*.lock' | head -c 20000
-git diff           -- ':/' ':(exclude)*.jsonl' ':(exclude)*.lock' | head -c 20000
+git diff --cached -- ':/' ':(top,exclude)*.jsonl' ':(top,exclude)*.lock' | head -c 20000
+git diff           -- ':/' ':(top,exclude)*.jsonl' ':(top,exclude)*.lock' | head -c 20000
 ```
 
 `head -c` で頭打ちになった（出力が途中で切れた）場合は、残りはstatベースで判断し、メッセージは要約レベルに留める。差分が全てスキップ対象（例: jsonlのみのコミット）なら、フルdiffコマンド自体を省略してstatだけでメッセージを決める。
