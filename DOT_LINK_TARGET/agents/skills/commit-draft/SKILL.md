@@ -2,7 +2,6 @@
 name: commit-draft
 description: 未コミットのdiffを分析し、Claude Code、Codex、または Antigravity で実行できる git commit（＋push）スクリプトを生成する
 user-invocable: true
-model: sonnet
 disable-model-invocation: true
 allowed-tools:
   # `git -C * …` は -c を挟んだ任意コマンドまで通すため使わない。-C なしでもサブディレクトリからリポジトリ全体を見られる
@@ -152,27 +151,9 @@ Co-Authored-By: <モデル名> <noreply@google.com>
 
 **`<モデル名>` の決め方:**
 
-- **Claude Code**: このskillは `model: sonnet` で動くため、システムプロンプトに書かれた自分のモデル名は変更を書いたモデルではない。セッションの生ログから「skill起動（`<command-message>` で始まるターン）を除いた、commit-draft 起動前の最後の応答のモデル」を取得して使う:
+- **Claude Code**: 現在のセッションのモデル表示名（システムプロンプトに書かれた自分のモデル名。例: `Claude Opus 5.6`）を使う。途中で `/model` を切り替えていたら、変更を書いたときのモデルを使う
 
-```bash
-jq -rs '(map(.type=="user" and ((.message.content|tostring)|startswith("<command-message>commit-draft<")))|rindex(true)) as $i
-| (if $i then .[:$i] else . end)
-| reduce .[] as $e ({skill:false, model:null};
-    if $e.type=="user" and ($e.message.content|type)=="string" then
-      ($e.message.content) as $c
-      | if ($c|startswith("<command-message>")) then .skill=true
-        elif ($c|test("^<(local-command|command-name|system-reminder)")) then .
-        else .skill=false end
-    elif $e.type=="assistant" and (.skill|not) and ($e.message.model//"<synthetic>")!="<synthetic>" then .model=$e.message.model
-    else . end)
-| .model // "none"' ~/.claude/projects/*/"$CLAUDE_CODE_SESSION_ID".jsonl
-```
-
-  - 出力はモデルID。表示名に変換して使う（例: `claude-opus-5-5` → `Claude Opus 5.5`、`claude-sonnet-5` → `Claude Sonnet 5`、`claude-haiku-4-5-20251001` → `Claude Haiku 4.5`）
-  - save-conversation など他の `model:` 指定skillのターンも除外されるため、直前にそれらを実行していても正しく取れる
-  - `none` やエラー（Codex 実行時・ログが見つからない等）のときだけ、システムプロンプト記載の自分のモデル名で代替する
-
-- **Antigravity**: frontmatter の `model:` は無視されセッションのアクティブモデルでそのまま動くため、通常は現在のセッションのモデル表示名（例: `Gemini 4 Neon`）を使う。途中でモデルを切り替えていて生ログから直前の応答モデルを確認したい場合は、以下で取得できる:
+- **Antigravity**: 通常は現在のセッションのモデル表示名（例: `Gemini 4 Neon`）を使う。途中でモデルを切り替えていて生ログから直前の応答モデルを確認したい場合は、以下で取得できる:
 
 ```bash
 jq -rs '(map(.type=="USER_INPUT" and ((.content|tostring)|test("<USER_REQUEST>\\s*/commit-draft\\b")))|rindex(true)) as $i
