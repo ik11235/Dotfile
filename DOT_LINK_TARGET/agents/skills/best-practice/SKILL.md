@@ -131,7 +131,7 @@ Step 2〜4 はサブエージェントに委譲し、メインコンテキスト
 
 実際に踏んだ失敗・誤提案を日付付きで1行ずつ追記する。推測で項目を増やさない。
 
-- サブエージェントはさらにサブエージェントを起動できない。このスキルに `context: fork` を付けると Step 2 の並列委譲ができなくなる（2026-10-02 に誤提案）
+- サブエージェントや `context: fork` のスキルからも、サブエージェントを起動できる（2026-12-22、v2.1.354 の `claude -p` で確認）。`Agent` ツールを持たない種別（Explore・Plan など）からは起動できない
 - `skillOverrides` はプラグイン由来のスキル（例 `code-review:code-review`）や、スキル内に入れ子になったスキル（例 `yomiyasu:yomiyasu`）には効かない。synced スキル（`anthropic-skills:*`）には効く（2026-10-02 実機確認）。前者はプラグインの無効化か、ディレクトリの移動で対応する
 - `autoMode` は project / local の設定からは読まれない（v2.1.207 以降）。user 設定・managed 設定・`--settings` の別ファイルだけ。`--settings` の `autoMode.environment` は既存の値に追記される（2026-10-02、`claude auto-mode config` で確認）
 - allow 側の `Write(path)` は評価されない。パス限定の書き込み許可は `Edit(path)` で書く（v2.1.210 以降）
