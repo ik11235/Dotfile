@@ -38,10 +38,13 @@ Zennに投稿された生成AI関連の新着記事を収集し、一行要約�
 - `stablediffusion`
 - `copilot`
 
-**APIエンドポイント:**
+**APIエンドポイント:** トピックごとに次の2つを取り、結果を合わせる。
 ```
+https://zenn.dev/api/articles?topicname={topic}&order=weekly
 https://zenn.dev/api/articles?topicname={topic}&order=latest
 ```
+
+1回の応答は48件までなので、`order=latest` だけでは投稿の多いトピックで期間のごく一部しか取れない（2026-12-22 の実測で、`ai` は約5時間分、`llm` は約9時間分、`claude` は約28時間分）。`order=weekly` は直近約1週間の人気記事を返すが、直近1日ほどの記事が入らないことがあるため、両方を使う。7日より長い期間を指定されたときは、この方法では網羅できないことをレポートに書く。
 
 **レスポンス構造:**
 ```json
@@ -97,7 +100,7 @@ WebFetchのpromptには以下を指定する:
 
 > 対象期間: YYYY/MM/DD 〜 YYYY/MM/DD
 > 収集日: YYYY/MM/DD
-> 対象記事数: N件
+> 対象記事数: N件（各トピックの週間人気と新着、それぞれ最大48件から抽出。全件ではない）
 
 ## サマリーリスト
 
