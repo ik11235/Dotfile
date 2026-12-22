@@ -12,7 +12,6 @@ allowed-tools:
   - "Read(//private/tmp/save-conv-summary-*)"
   - "Edit(//tmp/save-conv-summary-*)"
   - "Edit(//private/tmp/save-conv-summary-*)"
-model: sonnet
 ---
 
 # Save Conversation

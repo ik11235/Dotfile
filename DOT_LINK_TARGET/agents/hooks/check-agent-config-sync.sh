@@ -26,6 +26,8 @@ check_out=$("$sync_bin" check 2>/dev/null) || check_rc=$?
 if [ "$check_rc" -eq 1 ] && [ -n "$check_out" ]; then
   summary=$(printf '%s' "$check_out" | tr '\n' ',' | sed 's/,$//; s/,/, /g')
   hook_emit_message "subagents 設定に差分があります（${summary}）。Antigravity 側で直接編集した内容があれば先に \`agent-config-sync check --diff\` で確認して正本（~/.claude/agents/）へ反映し、その後 \`agent-config-sync sync\` を実行してください"
+elif [ "$check_rc" -ne 0 ]; then
+  hook_emit_message "subagents 設定の差分チェックが失敗しました（exit ${check_rc}）。\`agent-config-sync check\` を手で実行して原因を確認してください"
 else
   hook_emit_noop
 fi
