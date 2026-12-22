@@ -13,7 +13,7 @@ claude-code-best-practiceリポジトリ（https://github.com/shanraisshan/claud
 | 引数 | 対象 |
 |------|------|
 | `global` | グローバル設定のみ（`~/.claude/`） |
-| `project` | 現在のプロジェクト設定のみ（`.claude/`、`CLAUDE.md`） |
+| `project` | 現在のプロジェクト設定のみ（`.claude/`、`CLAUDE.md` / `AGENTS.md`） |
 | 空 or 未指定 | 両方 |
 
 ## 実行手順
@@ -76,9 +76,9 @@ Step 2〜4 はサブエージェントに委譲し、メインコンテキスト
 
 **projectスコープ：**
 
-ルートは `git rev-parse --show-toplevel`（git 管理外なら cwd）。cwd がサブディレクトリなら、ルートから cwd までの各階層の `CLAUDE.md` も読む。
+ルートは `git rev-parse --show-toplevel`（git 管理外なら cwd）。cwd がサブディレクトリなら、ルートから cwd までの各階層の `CLAUDE.md` / `AGENTS.md` も読む。
 
-- `CLAUDE.md` — プロジェクト指示
+- `CLAUDE.md` / `AGENTS.md` — プロジェクト指示（片方しかないリポジトリもある）
 - `.claude/settings.json`、`.claude/settings.local.json` — プロジェクト設定・ローカル設定
 - `.claude/skills/`、`.claude/commands/`、`.claude/agents/`、`.claude/rules/` — 存在する場合
 - `.claude/hooks/`、`.claude/scripts/` — 存在する場合
