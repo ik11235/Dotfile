@@ -8,10 +8,10 @@
 rtk gain              # Show token savings analytics
 rtk gain --history    # Show command usage history with savings
 rtk discover          # Analyze Claude Code history for missed opportunities
-rtk proxy <cmd>       # Execute raw command without filtering (for debugging)
+rtk bypass <cmd>      # Execute raw command without filtering (for debugging)
 ```
 
 ## Hook-Based Usage
 
-All other commands are automatically rewritten by the Claude Code hook.
+The Claude Code hook automatically rewrites the commands rtk supports (such as `git status`, `ls`, `grep`). Others, such as `git rev-parse` or `head` after a pipe, run unchanged.
 Example: `git status` → `rtk git status` (transparent, 0 tokens overhead)

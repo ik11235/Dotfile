@@ -27,8 +27,8 @@ model: sonnet
 | --- | --- | --- |
 | なし | 実行元ごとの vault 保存先（下記参照。解決できなければエラー終了） | `--dest` 不要 |
 | `vault`（typo の `valut` も可） | 引数なしと同じ（vault 保存の明示指定） | `--dest vault` |
-| `pwd` | `${cwd}` 配下（旧デフォルト挙動） | `--dest pwd` |
-| 上記以外の文字列 | その文字列を PATH とみなして保存（従来の PATH 指定挙動） | `--dest "<引数>"` |
+| `pwd` | `${cwd}` 配下 | `--dest pwd` |
+| 上記以外の文字列 | その文字列を PATH とみなして保存 | `--dest "<引数>"` |
 
 `vault` の実パスはスクリプトには埋め込まず、実行元ごとに解決する。
 
@@ -53,7 +53,7 @@ model: sonnet
 
 ## Step 2: スクリプトを実行する
 
-Claude Code では従来どおり実行する。
+Claude Code では次のように実行する。
 
 ```bash
 python3 ~/.claude/skills/save-conversation/scripts/save_conversation.py \
@@ -106,4 +106,4 @@ Antigravity の terminal sandbox でスクリプト本体・生ログ・vault �
 - `error: project dir not found` — cwd が想定と違う。`--cwd` でセッション開始時のディレクトリを明示する（`$CLAUDE_CODE_SESSION_ID` があれば、セッション中に cd していてもスクリプトが `~/.claude/projects/*/` から jsonl を探すので通常は不要）
 - Codex の保存対象が違う — `--session <thread-id>` で `~/.codex/session_index.jsonl` にある thread ID を指定する
 - Antigravity の保存対象が違う — `--session <conversation-id>` で `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity-cli}/brain/` 配下の UUID を指定する
-- スクリプトが失敗した場合のみ、旧来の手動手順（mkdir → ln → MD 手書き）にフォールバックしてよい。その際も会話ログは要点のみに留め、全文再生成はしない
+- スクリプトが失敗した場合のみ、手動の手順（mkdir → ln → MD 手書き）にフォールバックしてよい。その際も会話ログは要点のみに留め、全文再生成はしない
