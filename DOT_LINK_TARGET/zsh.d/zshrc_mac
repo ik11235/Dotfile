@@ -28,6 +28,7 @@ fi
 # 個別に判定して zsh のまま使う
 should_exec_fish() {
   [[ -o interactive ]] || return 1
+  (( ${+rex_argv} )) && return 1   # Rex が保存済みプログラムを再開するときは zsh のまま（exec すると再開コマンドが失われる）
 
   # stdout が tty でない場合は env/PATH 収集目的で spawn された "対話シェル"。
   # ここで exec fish すると渡されたコマンドが実行されず空応答になり、
