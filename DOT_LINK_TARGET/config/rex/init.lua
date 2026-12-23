@@ -17,3 +17,11 @@ rex.bind("alt+up", "pane.send_key", { key = "alt+up" })
 rex.bind("alt+down", "pane.send_key", { key = "alt+down" })
 rex.bind("alt+right", "pane.send_key", { key = "alt+right" })
 rex.bind("alt+left", "pane.send_key", { key = "alt+left" })
+
+-- 公開しない設定は同じディレクトリの private.lua に置く。
+-- 無い環境で require するとエラーで設定全体が無効になるため、あるときだけ読む
+local private = io.open(package.path:match("^[^?]+") .. "private.lua")
+if private then
+  private:close()
+  require("private")
+end
