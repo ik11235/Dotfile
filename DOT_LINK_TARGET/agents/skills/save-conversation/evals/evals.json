@@ -48,6 +48,18 @@
         "no harness noise leaked into markdown",
         "title is filesystem-safe and <=50 chars"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Claude Code のセッションを保存する。Summary の一時ファイルのパスを決めて Write し、同じパスでスクリプトを実行できるかが焦点。",
+      "expected_output": "Summary の一時ファイル名が1回で決まり、スクリプトが1回で成功する",
+      "files": [],
+      "assertions": [
+        "summary path comes from the date command output",
+        "Write path contains no unexpanded variable",
+        "--summary-file equals the Write path",
+        "script succeeds on the first run"
+      ]
     }
   ]
 }

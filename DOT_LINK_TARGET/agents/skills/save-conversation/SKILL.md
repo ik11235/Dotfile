@@ -4,7 +4,7 @@ description: Save Claude Code, Codex, or Antigravity conversation logs with summ
 allowed-tools:
   - "Bash(python3 ~/.claude/skills/save-conversation/scripts/save_conversation.py*)"
   - "Bash(python3 ~/.agents/skills/save-conversation/scripts/save_conversation.py*)"
-  - "Bash(mktemp*)"
+  - "Bash(date *)"
   - "Bash(mkdir *)"
   - "Bash(ln *)"
   # /tmp 全体ではなく Summary の一時ファイルだけ。`//` は絶対パス、/tmp の実体 /private/tmp も並べる。allow の Write(path) は評価されないので Edit で書く
@@ -43,21 +43,23 @@ allowed-tools:
 ## Step 1: タイトルを決め、Summary を書く
 
 1. この会話の短く説明的なタイトルを決める（会話で使われた言語、最大50文字。`/ \ : * ? " < > |` は使わない — スクリプト側でも除去されるが、最初から安全な形にする）。
-2. Summary を一時ファイルに書く。会話全体の要点 — 議論したトピック、下した決定、実行したアクション — を簡潔に。会話の逐語再現は不要（スクリプトが jsonl から抽出する）。
-   一時ファイル名はセッション固有にすること（固定名だと並行セッションで内容が混線する）: Claude Code は `/tmp/save-conv-summary-$CLAUDE_CODE_SESSION_ID.md`、Codex は `$CODEX_THREAD_ID`、Antigravity は `$ANTIGRAVITY_CONVERSATION_ID` を使い、env が無ければ `mktemp` を使う。
+2. Summary の一時ファイルのパスを Bash で決める。毎回違う名前にするのは、並行セッションで内容が混線するのを防ぐため。
 
-```bash
-# 例: Write ツールで /tmp/save-conv-summary-<session-id>.md に Summary 本文だけを書く
-```
+   ```bash
+   date "+/tmp/save-conv-summary-%s-$RANDOM.md"
+   ```
+
+3. 出力されたパス（例: `/tmp/save-conv-summary-1791878865-17941.md`）に、Write ツールで Summary 本文だけを書く。Write ツールは環境変数を展開しないので、`$...` を含むパスは渡さない。
+   内容は会話全体の要点 — 議論したトピック、下した決定、実行したアクション — を簡潔に。会話の逐語再現は不要（スクリプトが jsonl から抽出する）。
 
 ## Step 2: スクリプトを実行する
 
-Claude Code では次のように実行する。
+`--summary-file` には、Step 1 で出力されたパスをそのまま書く。Claude Code では次のように実行する。
 
 ```bash
 python3 ~/.claude/skills/save-conversation/scripts/save_conversation.py \
   --title "<タイトル>" \
-  --summary-file "/tmp/save-conv-summary-$CLAUDE_CODE_SESSION_ID.md"
+  --summary-file "<Step 1 のパス>"
   # 保存先を指定する場合は上記に --dest を足す（上表参照）:
   #   cwd 保存:  --dest pwd
   #   PATH 指定: --dest "/path/to/save"
@@ -69,7 +71,7 @@ Codex では `--source codex` を指定する。Codex のセッション ID が�
 python3 ~/.claude/skills/save-conversation/scripts/save_conversation.py \
   --source codex \
   --title "<タイトル>" \
-  --summary-file "/tmp/save-conv-summary-<session-id>.md"
+  --summary-file "<Step 1 のパス>"
 ```
 
 Antigravity では `--source antigravity` を指定する（`$ANTIGRAVITY_CONVERSATION_ID` または `$ANTIGRAVITY_AGENT` が立っていれば `--source` 省略でも自動判定される）。生ログは `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity-cli}/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl`（無ければ `transcript.jsonl`）の1本をハードリンクする。別セッションを指定するには `--session <conversation-id>` を加える。
@@ -78,7 +80,7 @@ Antigravity では `--source antigravity` を指定する（`$ANTIGRAVITY_CONVER
 python3 ~/.agents/skills/save-conversation/scripts/save_conversation.py \
   --source antigravity \
   --title "<タイトル>" \
-  --summary-file "/tmp/save-conv-summary-$ANTIGRAVITY_CONVERSATION_ID.md"
+  --summary-file "<Step 1 のパス>"
 ```
 
 Antigravity の terminal sandbox でスクリプト本体・生ログ・vault 保存先へのアクセスが `Operation not permitted` になった場合は、`BypassSandbox: true` で再実行する。
