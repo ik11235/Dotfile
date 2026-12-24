@@ -71,6 +71,11 @@ LLM レビューは存在しないバグを自信満々に報告するので、�
 - **PR モードで手元の HEAD が PR の head と違う場合**は、元の working tree を checkout しない。
   `git fetch origin pull/<n>/head` のあと `git worktree add --detach <scratchpad>/pr-<n> <head SHA>` で読み取り専用の作業場所を作り、
   サブエージェントにはそのパスを渡す。
+  - ビルドやテストに `node_modules` が要るリポジトリでは、scratchpad ではなく**リポジトリ内**の `.claude/worktrees/pr-<n>` に作り、
+    `ln -s ../../../node_modules <worktree>/node_modules` で本体の依存を使う。scratchpad（`/private/tmp`）に置くと、
+    本体（`/Users`）と共通の親ディレクトリが無く、`astro build` が `No cached compile metadata found` で落ちる（相対 symlink でも同じ）。
+  - PR がロックファイルを変えているときは symlink にせず、worktree の中で依存をインストールする。PR が足したパッケージのスクリプトが
+    手元で動かないよう `--ignore-scripts` を付け、スクリプトが必要なら差分を確かめてからユーザーに聞く。
 - PR URL のリポジトリがカレントディレクトリと違う場合は、まず `~/ghq/github.com/<owner>/<repo>` のクローンを探して使う
   （`git remote get-url origin` が一致することを確認する）。見つからないときだけ、どこで作業するかユーザーに聞く。
 
