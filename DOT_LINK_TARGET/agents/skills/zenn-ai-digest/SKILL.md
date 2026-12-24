@@ -8,6 +8,10 @@ when_to_use: |
   - 直近N日間の生成AI/LLM/Claude/ChatGPT/Gemini関連の技術記事サーベイを求められた
 user-invocable: true
 argument-hint: "[対象日数 (省略時は7日間)]"
+allowed-tools:
+  - "Bash(npx md-to-pdf *)"
+  # RTK フックが `rtk …` に書き換えてから許可ルールと照合するため、書き換え後の形も並べる
+  - "Bash(rtk npx md-to-pdf *)"
 ---
 
 # zenn-ai-digest — Zenn生成AI記事の収集・要約
@@ -147,11 +151,14 @@ WebFetchのpromptには以下を指定する:
 
 ### 6. PDF版の生成
 
-保存したMarkdownファイルをPDFに変換する。`npx md-to-pdf` を使用する。
+保存したMarkdownファイルをPDFに変換する。次のコマンドを、**このままの形で単独で**実行する。
 
 ```bash
-npx md-to-pdf {カレントディレクトリ}/zenn-ai-digest-YYYYMMDD.md
+npx md-to-pdf "{カレントディレクトリ}/zenn-ai-digest-YYYYMMDD.md"
 ```
+
+- `&& ls ...` や `cd ... &&` をつなげたり、`npx --yes md-to-pdf` のようにオプションを挟んだりしない。許可パターンに合わなくなり、自動実行では拒否されて失敗する。生成の確認は別のコマンドで行う
+- Bash のサンドボックスが有効な環境では、最初からサンドボックスの外で実行する。変換中のローカルポートの待ち受けと、npm のキャッシュへの書き込みが、サンドボックス内では拒否される
 
 これにより同じディレクトリに `zenn-ai-digest-YYYYMMDD.pdf` が生成される。
 
