@@ -1,0 +1,12 @@
+{
+  "title": {
+    "type": "command",
+    "command": "jq -r '.conversation_title // empty'"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline-command.sh",
+    "enabled": true,
+    "stack_with_default": true
+  }
+}

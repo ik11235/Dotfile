@@ -16,3 +16,4 @@
 !/antigravity-cli/
 /antigravity-cli/*
 !/antigravity-cli/statusline-command.sh
+!/antigravity-cli/settings.template.json
