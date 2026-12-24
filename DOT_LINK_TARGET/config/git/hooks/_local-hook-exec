@@ -2,7 +2,12 @@
 
 GIT_ROOT=$(git rev-parse --show-superproject-working-tree --show-toplevel | head -1)
 HOOK_NAME=$(basename "$0")
-LOCAL_HOOK="${GIT_ROOT}/.git/hooks/${HOOK_NAME}"
+# worktree の .git はファイルなので、hook は本体と共有する .git ディレクトリから探す。
+# hook の実行中は GIT_DIR が現在のリポジトリを指すため、外してから GIT_ROOT を起点に解決する
+if [ -n "$GIT_ROOT" ]; then
+  GIT_COMMON_DIR_PATH=$(env -u GIT_DIR -u GIT_WORK_TREE git -C "$GIT_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+fi
+LOCAL_HOOK="${GIT_COMMON_DIR_PATH:-${GIT_ROOT}/.git}/hooks/${HOOK_NAME}"
 
 if [ -e "$LOCAL_HOOK" ]; then
   # リポジトリごとに置かれる hook なのでパスは実行時にしか決まらない
