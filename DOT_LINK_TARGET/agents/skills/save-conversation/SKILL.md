@@ -89,13 +89,14 @@ Antigravity の terminal sandbox でスクリプト本体・生ログ・vault �
 
 - セッション特定: Claude Code は `$CLAUDE_CODE_SESSION_ID` → `~/.claude/projects/`、Codex は `$CODEX_THREAD_ID` → `~/.codex/sessions/` の最新 rollout、Antigravity は `$ANTIGRAVITY_CONVERSATION_ID` → `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity-cli}/brain/` の最新 `transcript_full.jsonl`
 - 保存先 `${dest}/YYYY-MM-DD/${session_uuid}/`（`--dest` 省略時は vault 保存先。既存セッションディレクトリがあれば再利用）の作成と jsonl のハードリンク。既存リンクは inode を比較し、atomic rename（tmpfile → rename）でソースが置き換わった stale link は貼り直す
+- 90MB を超える jsonl は、ハードリンクの代わりに `<session_uuid>.jsonl.gz` で保存する（GitHub が 100MB 超のファイルの push を拒否するため）。gzip 版は保存した時点の写しなので、会話を続けたら再保存する。保存先にしか無い内容は消さず、`*.old-<時刻>*.jsonl.gz` に残す
 - jsonl から user/assistant のテキストを抽出（tool call・thinking・system-reminder は除外）し、frontmatter + Summary + Conversation Log の MD を同ディレクトリの `<タイトル>.md` に書き出す（resume コマンドは Claude Code が `claude --resume <id>`、Codex が `codex resume <id>`、Antigravity が `agy --resume <id>`）
 
 オプション（通常は不要）: `--session <uuid>` `--cwd <dir>` `--project-dir <dir>` `--codex-dir <dir>` `--antigravity-dir <dir>`
 
 ## Step 3: 結果を報告する
 
-スクリプトの出力（保存先パス・メッセージ数）をユーザーに伝える。`/rename` はビルトインコマンドでツールから呼べないため、ユーザーが実行できる形で提示する:
+スクリプトの出力（保存先パス・メッセージ数）をユーザーに伝える。`warning:` の行があれば、それも伝える。`/rename` はビルトインコマンドでツールから呼べないため、ユーザーが実行できる形で提示する:
 
 ```
 セッション名を変更するには以下を実行してください:
@@ -107,4 +108,5 @@ Antigravity の terminal sandbox でスクリプト本体・生ログ・vault �
 - `error: project dir not found` — cwd が想定と違う。`--cwd` でセッション開始時のディレクトリを明示する（`$CLAUDE_CODE_SESSION_ID` があれば、セッション中に cd していてもスクリプトが `~/.claude/projects/*/` から jsonl を探すので通常は不要）
 - Codex の保存対象が違う — `--session <thread-id>` で `~/.codex/session_index.jsonl` にある thread ID を指定する
 - Antigravity の保存対象が違う — `--session <conversation-id>` で `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity-cli}/brain/` 配下の UUID を指定する
+- push が 100MB の上限で拒否された — 大きい jsonl が未 push のコミットに入っている。ユーザーに確認してから、大きい jsonl が最初に入ったコミットの1つ前まで `git reset --soft` で戻す。`/save-conversation` で保存し直すと gzip 版に置き換わるので、`git add -A <セッションのディレクトリ>` で古い jsonl の削除もステージしてからコミットし直す（`.jsonl.gz` だけを add すると、ステージに残った jsonl がまた入る）
 - スクリプトが失敗した場合のみ、手動の手順（mkdir → ln → MD 手書き）にフォールバックしてよい。その際も会話ログは要点のみに留め、全文再生成はしない
