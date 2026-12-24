@@ -14,3 +14,7 @@
 # Claude Code と併用するリポジトリでは、AGENTS.md がない場合に
 # 既存の CLAUDE.md をプロジェクト指示として読み込む。
 project_doc_fallback_filenames = ["CLAUDE.md"]
+
+[tui]
+# ターミナルのタブに会話名を出す（既定はプロジェクト名）。会話名が付くまではスレッド ID が出る。
+terminal_title = ["spinner", "thread-title"]
