@@ -213,30 +213,50 @@ def write_gzip(src: str, gz: str, keep_old_as: str | None = None) -> None:
             os.remove(tmp)
 
 
+def aside_name(dst: str) -> str:
+    """保存先にしか無い内容を残すときのファイル名（拡張子なし）を返す。"""
+    return f"{dst.removesuffix('.jsonl')}.old-{datetime.datetime.now():%Y%m%d%H%M%S%f}"
+
+
+def keep_if_differs(dst: str, src: str) -> list[str]:
+    """保存先の jsonl が src の先頭と一致しなければ、.old-<時刻>.jsonl.gz に写しを残す。dst は消さない。"""
+    if os.path.samefile(src, dst) or prefix_length(dst, src) is not None:
+        return []
+    aside = f"{aside_name(dst)}.jsonl.gz"
+    write_gzip(dst, aside)
+    return [f"{aside} (kept: differs from the current log)"]
+
+
+def relink(src: str, dst: str) -> None:
+    """dst を src へのハードリンクに置き換える。リンクに失敗しても dst は変わらない。"""
+    tmp = f"{dst}.tmp"
+    if os.path.lexists(tmp):  # 前回の強制終了で残ったもの
+        os.remove(tmp)
+    os.link(src, tmp)
+    os.replace(tmp, dst)
+
+
 def gzip_log(src: str, dest_dir: str) -> list[str]:
     """大きすぎる jsonl を .jsonl.gz で保存し、保存先に残っている同名の jsonl を片付ける。
 
-    保存先にしか無い内容（ソースの先頭と一致しない旧ログ）は消さず、.old-<時刻>.jsonl.gz に残す。
+    保存先にしか無い内容（ソースの先頭と一致しない旧ログ）は消さず、.old-<時刻>*.jsonl.gz に残す。
     """
     dst = os.path.join(dest_dir, os.path.basename(src))
     gz = dst + ".gz"
-    aside = f"{dst.removesuffix('.jsonl')}.old-{datetime.datetime.now():%Y%m%d%H%M%S%f}"
     entries = []
 
     saved = prefix_length(gz, src) if os.path.exists(gz) else None
     if saved is not None and saved == os.path.getsize(src):
         entries.append(f"{gz} (up to date)")
     else:
-        old_gz = f"{aside}-gz.jsonl.gz" if os.path.exists(gz) and saved is None else None
+        old_gz = f"{aside_name(dst)}-gz.jsonl.gz" if os.path.exists(gz) and saved is None else None
         write_gzip(src, gz, keep_old_as=old_gz)
         if old_gz:
             entries.append(f"{old_gz} (kept: differs from the current log)")
         entries.append(f"{gz} (gzipped: too large for GitHub)")
 
     if os.path.exists(dst):
-        if not os.path.samefile(src, dst) and prefix_length(dst, src) is None:
-            write_gzip(dst, f"{aside}.jsonl.gz")
-            entries.append(f"{aside}.jsonl.gz (kept: differs from the current log)")
+        entries.extend(keep_if_differs(dst, src))
         os.remove(dst)
     return entries
 
@@ -260,8 +280,8 @@ def hard_link_sources(sources: list[str], dest_dir: str) -> list[str]:
                 linked.append(f"{dst} (up to date)")
                 continue
             # atomic rename でソース inode が置き換わった stale link → 貼り直し
-            os.remove(dst)
-            os.link(src, dst)
+            linked.extend(keep_if_differs(dst, src))
+            relink(src, dst)
             linked.append(f"{dst} (relinked: stale inode)")
         else:
             os.link(src, dst)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""save_conversation.py のうち、大きすぎる jsonl を gzip で保存する処理のテスト。
+"""save_conversation.py の保存処理のテスト（保存先の内容を失わないこと、大きすぎる jsonl の gzip 保存）。
 
 実行: python3 -m unittest test_save_conversation（このディレクトリで）
 """
@@ -24,7 +24,7 @@ def turn(role: str, text: str) -> bytes:
     return (json.dumps({"type": role, "message": {"role": role, "content": text}}) + "\n").encode()
 
 
-class OversizedLogTests(unittest.TestCase):
+class SaveTests(unittest.TestCase):
     def setUp(self) -> None:
         root = tempfile.TemporaryDirectory()
         self.addCleanup(root.cleanup)
@@ -74,6 +74,56 @@ class OversizedLogTests(unittest.TestCase):
         self.save()
         self.assertTrue(os.path.samefile(self.src, self.path(f"{SESSION}.jsonl")))
         self.assertEqual(list(self.saved()), [f"{SESSION}.jsonl"])
+
+    def test_stale_link_of_the_same_log_is_relinked(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        os.remove(self.src)
+        data = turn("user", "a") + turn("assistant", "b")
+        self.write_log(data)
+        self.assertIn("relinked", self.save())
+        self.assertTrue(os.path.samefile(self.src, self.path(f"{SESSION}.jsonl")))
+        self.assertEqual(self.saved(), {f"{SESSION}.jsonl": data})
+
+    def test_small_saved_log_that_differs_from_source_is_kept(self) -> None:
+        current = turn("user", "a")
+        # 別の内容と、元ログより先まで続いている内容
+        for old in (turn("user", "保存先にしか無いログ"), current + turn("assistant", "保存先にしか無い続き")):
+            with self.subTest(old):
+                self.write_log(current)
+                self.save()
+                dst = self.path(f"{SESSION}.jsonl")
+                os.remove(dst)
+                with open(dst, "wb") as f:
+                    f.write(old)
+                self.assertIn("kept:", self.save())
+                self.assertTrue(os.path.samefile(self.src, dst))
+                self.assertIn(old, self.saved().values())
+                count = len(self.saved())
+                self.save()
+                self.assertEqual(len(self.saved()), count)
+
+    def test_failure_to_keep_a_differing_log_leaves_it_in_place(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        dst = self.path(f"{SESSION}.jsonl")
+        os.remove(dst)
+        with open(dst, "wb") as f:
+            f.write(turn("user", "保存先にしか無いログ"))
+        before = self.saved()
+        with mock.patch.object(sc.shutil, "copyfileobj"), self.assertRaises(SystemExit):
+            self.save()
+        self.assertEqual(self.saved(), before)
+
+    def test_failed_relink_leaves_the_saved_log(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        before = self.saved()
+        os.remove(self.src)
+        self.write_log(turn("user", "a") + turn("assistant", "b"))
+        with mock.patch.object(sc.os, "link", side_effect=OSError("cross-device")), self.assertRaises(OSError):
+            self.save()
+        self.assertEqual(self.saved(), before)
 
     def test_oversized_log_is_gzipped_and_summarized(self) -> None:
         data = turn("user", "質問" * 300) + turn("assistant", "回答")
