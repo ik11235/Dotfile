@@ -74,6 +74,9 @@ LLM レビューは存在しないバグを自信満々に報告するので、�
   - ビルドやテストに `node_modules` が要るリポジトリでは、scratchpad ではなく**リポジトリ内**の `.claude/worktrees/pr-<n>` に作り、
     `ln -s ../../../node_modules <worktree>/node_modules` で本体の依存を使う。scratchpad（`/private/tmp`）に置くと、
     本体（`/Users`）と共通の親ディレクトリが無く、`astro build` が `No cached compile metadata found` で落ちる（相対 symlink でも同じ）。
+  - symlink を張った worktree では、`npm ci` などの依存のインストール・追加・削除をしない。`npm ci` は symlink の先、つまり本体の
+    `node_modules` の中身を消してから入れ直す（`--ignore-scripts` を付けても、途中で失敗しても消える）。
+    インストールが要ると分かったら、先に `unlink <worktree>/node_modules` で symlink だけを外す。
   - PR がロックファイルを変えているときは symlink にせず、worktree の中で依存をインストールする。PR が足したパッケージのスクリプトが
     手元で動かないよう `--ignore-scripts` を付け、スクリプトが必要なら差分を確かめてからユーザーに聞く。
 - PR URL のリポジトリがカレントディレクトリと違う場合は、まず `~/ghq/github.com/<owner>/<repo>` のクローンを探して使う
