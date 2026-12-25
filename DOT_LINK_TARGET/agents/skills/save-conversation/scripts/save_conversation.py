@@ -267,6 +267,12 @@ def oversized_files(dest_dir: str) -> list[str]:
     return [p for p in paths if os.path.isfile(p) and os.path.getsize(p) > GITHUB_FILE_LIMIT]
 
 
+def gzip_snapshots(entries: list[str]) -> list[str]:
+    """保存結果の各行（「パス (状態)」）から、今回 gzip で保存したログのパスを返す。"""
+    results = (entry.rsplit(" (", 1) for entry in entries)
+    return [path for path, state in results if path.endswith(".jsonl.gz") and not state.startswith("kept:")]
+
+
 def hard_link_sources(sources: list[str], dest_dir: str) -> list[str]:
     """セッションの jsonl をハードリンク。inode 不一致（stale link）は貼り直す。大きすぎるものは gzip で保存する。"""
     linked = []
@@ -647,6 +653,8 @@ def main() -> None:
         print(f"jsonl:   {entry}")
     print(f"summary: {md_path}  ({len(msgs)} messages)")
     print(f"rename:  /rename {title}")
+    for path in gzip_snapshots(linked):
+        print(f"note:    {path} は今の時点の写しです。このあとの会話は入らないので、続けたらもう一度保存してください")
     for path in oversized_files(dest_dir):
         print(f"warning: {path} は 100MB を超えているため、GitHub に push できません")
 

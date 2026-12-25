@@ -256,6 +256,29 @@ class SaveTests(unittest.TestCase):
             self.save()
         self.assertEqual(self.saved(), before)
 
+    def test_tells_that_a_gzipped_log_needs_saving_again(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.assertNotIn("note:", self.save())
+        with open(self.src, "ab") as f:
+            f.write(turn("assistant", "b" * 2000))
+        self.assertEqual(self.save().count("note:"), 1)
+        self.assertEqual(self.save().count("note:"), 1)  # 変化なしの再保存でも出す
+        # 今回の保存と関係のない gz は知らせない
+        with gzip.open(os.path.join(os.path.dirname(self.path("t.md")), "other.jsonl.gz"), "wb") as f:
+            f.write(turn("user", "別のログ"))
+        self.assertEqual(self.save().count("note:"), 1)
+
+    def test_kept_old_logs_are_not_reported_as_snapshots(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        dst = self.path(f"{SESSION}.jsonl")
+        os.remove(dst)
+        with open(dst, "wb") as f:
+            f.write(turn("user", "保存先にしか無いログ"))
+        out = self.save()
+        self.assertIn("kept:", out)
+        self.assertNotIn("note:", out)
+
     def test_gzip_keeps_the_permissions_of_the_source(self) -> None:
         self.write_log(turn("user", "a" * 2000))
         os.chmod(self.src, 0o600)
