@@ -125,6 +125,52 @@ class SaveTests(unittest.TestCase):
             self.save()
         self.assertEqual(self.saved(), before)
 
+    def test_broken_characters_do_not_stop_the_save(self) -> None:
+        # json.dumps は対になっていないサロゲートを \ud83d として書くので、ログ自体は正しい JSON になる
+        self.write_log(turn("user", "前\ud83d後"))
+        self.save()
+        with open(self.path("t.md"), encoding="utf-8") as f:
+            self.assertIn("前?後", f.read())
+
+    def test_failed_write_keeps_the_previous_markdown(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        md = self.path("t.md")
+        with open(md, encoding="utf-8") as f:
+            before = f.read()
+        with open(self.summary, "w", encoding="utf-8") as f:
+            f.write("新しい要約")
+
+        def fail_midway(file, *args, **kwargs):
+            opened = open(file, *args, **kwargs)
+            if str(file).startswith(os.path.realpath(md)):
+                opened.write("途中まで")
+                opened.close()
+                raise OSError("disk full")
+            return opened
+
+        with mock.patch.object(sc, "open", fail_midway, create=True), self.assertRaises(OSError):
+            self.save()
+        with open(md, encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual(sorted(os.listdir(os.path.dirname(md))), [f"{SESSION}.jsonl", "t.md"])
+
+    def test_resaving_keeps_the_permissions_and_symlink_of_the_markdown(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        md = self.path("t.md")
+        real = os.path.join(self.project, "moved.md")
+        os.rename(md, real)
+        os.symlink(real, md)
+        os.chmod(real, 0o600)
+        with open(self.summary, "w", encoding="utf-8") as f:
+            f.write("新しい要約")
+        self.save()
+        self.assertTrue(os.path.islink(md))
+        self.assertEqual(os.stat(real).st_mode & 0o777, 0o600)
+        with open(real, encoding="utf-8") as f:
+            self.assertIn("新しい要約", f.read())
+
     def test_oversized_log_is_gzipped_and_summarized(self) -> None:
         data = turn("user", "質問" * 300) + turn("assistant", "回答")
         self.write_log(data)

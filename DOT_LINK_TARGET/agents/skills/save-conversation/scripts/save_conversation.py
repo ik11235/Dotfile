@@ -536,6 +536,24 @@ def build_markdown(session: str, title: str, summary: str, msgs: list[tuple[str,
     return "\n".join(lines)
 
 
+def write_markdown(path: str, text: str) -> None:
+    """MD を一時ファイルに書いてから置き換える。途中で失敗しても、前回保存した MD は変わらない。
+
+    UTF-8 にできない文字（対になっていないサロゲート）は ? にする。元の内容は jsonl に残っている。
+    """
+    path = os.path.realpath(path)  # シンボリックリンクなら、リンクは残して実体を書き換える
+    tmp = f"{path}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8", errors="replace") as f:
+            if os.path.exists(path):
+                shutil.copymode(path, tmp)
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--title", required=True, help="会話タイトル（ファイル名に使用）")
@@ -622,8 +640,7 @@ def main() -> None:
         resume_command = f"claude --resume {session}"
 
     md_path = os.path.join(dest_dir, f"{title}.md")
-    with open(md_path, "w", encoding="utf-8") as f:
-        f.write(build_markdown(session, title, summary, msgs, resume_command, today))
+    write_markdown(md_path, build_markdown(session, title, summary, msgs, resume_command, today))
 
     print(f"session: {session}")
     for entry in linked:
