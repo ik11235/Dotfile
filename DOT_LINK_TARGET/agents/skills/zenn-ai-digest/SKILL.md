@@ -8,6 +8,9 @@ when_to_use: |
   - 直近N日間の生成AI/LLM/Claude/ChatGPT/Gemini関連の技術記事サーベイを求められた
 user-invocable: true
 argument-hint: "[対象日数 (省略時は7日間)]"
+allowed-tools:
+  # 変換ツール（npx md-to-pdf）は直接許可しない。引数と入力を検査するスクリプトだけを許可する
+  - "Bash(bash ~/.claude/skills/zenn-ai-digest/scripts/report_to_pdf.sh *)"
 ---
 
 # zenn-ai-digest — Zenn生成AI記事の収集・要約
@@ -143,15 +146,20 @@ WebFetchのpromptには以下を指定する:
 {カレントディレクトリ}/zenn-ai-digest-YYYYMMDD.md
 ```
 
-ファイル名の日付は収集日（実行日）を使う。
+ファイル名の日付は収集日（実行日）を使う。ファイルは `# Zenn 生成AI記事ダイジェスト` の行から始め、その前に front matter や空行を置かない（PDF への変換で断られる）。
 
 ### 6. PDF版の生成
 
-保存したMarkdownファイルをPDFに変換する。`npx md-to-pdf` を使用する。
+保存したMarkdownファイルをPDFに変換する。次のコマンドを、**このままの形で単独で**実行する（`~` は展開せずに書く）。
 
 ```bash
-npx md-to-pdf {カレントディレクトリ}/zenn-ai-digest-YYYYMMDD.md
+bash ~/.claude/skills/zenn-ai-digest/scripts/report_to_pdf.sh "{カレントディレクトリ}/zenn-ai-digest-YYYYMMDD.md"
 ```
+
+- `&& ls ...` や `cd ... &&` をつなげたり、`~` を絶対パスに直したりしない。許可パターンに合わなくなり、自動実行では拒否されて失敗する
+- 本文の HTML タグ（`<br>` など）は、文字のまま PDF に出る。レポートは Markdown の記法だけで書く
+- スクリプトは、上の名前のレポート1件を既定の設定で変換する以外の使い方を断る。`error:` で断られたら、メッセージに従ってパスやファイルの先頭を直す。`npx md-to-pdf` を直接実行して避けない
+- Bash のサンドボックスが有効な環境では、最初からサンドボックスの外で実行する。変換中のローカルポートの待ち受けと、npm のキャッシュへの書き込みが、サンドボックス内では拒否される
 
 これにより同じディレクトリに `zenn-ai-digest-YYYYMMDD.pdf` が生成される。
 
