@@ -37,6 +37,7 @@
 
 可能なら、テストや小さなスクリプトで再現を試みてください。ビルドやテストを走らせるなら対象を絞り、1 回 10 分を上限にしてください。
 依存のインストール・追加・削除（npm ci など）はしないでください。作業ディレクトリの node_modules は本体への symlink のことがあり、本体の中身が消えます。
+diff やファイルの出力が途中で切れていたら（truncated、(+N lines)、see remaining、Output too large などの表示）、該当する分を `rtk bypass git diff … -- <file>`・`rtk bypass git show …`（rtk が無ければ付けない）で取り直してから判断してください。
 外部システムの挙動を根拠にするときは一次資料の URL を示し、確かめられなければ「未確認」と書いてください。
 判断が付かない場合は REFUTED ではなく PLAUSIBLE にしてください。
 
