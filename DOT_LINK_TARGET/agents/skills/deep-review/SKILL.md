@@ -66,9 +66,9 @@ LLM レビューは存在しないバグを自信満々に報告するので、�
 | ブランチ名 | そのブランチ | `git diff <base>...<branch>` |
 | パス | そのファイル/ディレクトリ | 変更があればその差分、なければファイル全体をレビュー対象にする |
 
-- **差分は省略なしで取る**。RTK のフックが有効な環境では、`git diff`・`git show`・`gh pr diff` の長い出力が途中で省かれる
-  （`... (N additions truncated)` や `... (+N lines) [see remaining: …]` と出る）。`rtk bypass git diff …`・`rtk bypass git show …` のように `rtk bypass` を付けると省かれない。
-  レビュアーと反証役に渡すコマンドも、この形で書く（`rtk` が無い環境では付けない）。
+- **差分は画面に出さず、ファイルに書き出して読む**。長い出力は、実行環境の上限や、出力を短くする道具（RTK など）によって途中が省かれることがある。
+  上の表のコマンドに `> <scratchpad>/<対象>.diff` を付けて 1 回だけ書き出し（例: `gh pr diff <n> > <scratchpad>/pr-<n>.diff`）、
+  レビュアーと反証役にはそのファイルのパスを渡す。コマンドが 2 つになるときは、ファイルも分ける。
 - ベースブランチは決め打ちしない。`git symbolic-ref refs/remotes/origin/HEAD`、取れなければ `gh repo view --json defaultBranchRef` で取得する。
 - 無引数で diff が空なら、レビューせずその旨を伝えて終わる。
 - **PR モードで手元の HEAD が PR の head と違う場合**は、元の working tree を checkout しない。
@@ -98,7 +98,7 @@ git rev-list --count <merge-base>..origin/<base>           # ベースがどれ�
 - **コンフリクトがある**: レビューの指摘とは別の「事実」として記録し、手順 6 の結果表示の冒頭に出す（反証の対象にはしない）。
   コンフリクト中は CI の full checks が走らないことが多いので、その点も添える。
 - **ベースが先に進んでいる**: レビュアー共通ヘッダーに次の 1 文を足す。
-  「設定ファイル・許容リスト・他モジュールの定義などは、merge-base ではなく最新の `origin/<base>` の値と照合すること（`rtk bypass git show origin/<base>:<path>`）」
+  「設定ファイル・許容リスト・他モジュールの定義などは、merge-base ではなく最新の `origin/<base>` の値と照合すること（`git show origin/<base>:<path>`）」
 
 ### スタック PR（ベースがデフォルトブランチ以外）
 
