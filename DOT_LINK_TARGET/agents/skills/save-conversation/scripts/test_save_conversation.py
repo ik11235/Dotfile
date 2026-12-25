@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""save_conversation.py のうち、大きすぎる jsonl を gzip で保存する処理のテスト。
+"""save_conversation.py の保存処理のテスト（保存先の内容を失わないこと、大きすぎる jsonl の gzip 保存）。
 
 実行: python3 -m unittest test_save_conversation（このディレクトリで）
 """
@@ -24,7 +24,7 @@ def turn(role: str, text: str) -> bytes:
     return (json.dumps({"type": role, "message": {"role": role, "content": text}}) + "\n").encode()
 
 
-class OversizedLogTests(unittest.TestCase):
+class SaveTests(unittest.TestCase):
     def setUp(self) -> None:
         root = tempfile.TemporaryDirectory()
         self.addCleanup(root.cleanup)
@@ -74,6 +74,102 @@ class OversizedLogTests(unittest.TestCase):
         self.save()
         self.assertTrue(os.path.samefile(self.src, self.path(f"{SESSION}.jsonl")))
         self.assertEqual(list(self.saved()), [f"{SESSION}.jsonl"])
+
+    def test_stale_link_of_the_same_log_is_relinked(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        os.remove(self.src)
+        data = turn("user", "a") + turn("assistant", "b")
+        self.write_log(data)
+        self.assertIn("relinked", self.save())
+        self.assertTrue(os.path.samefile(self.src, self.path(f"{SESSION}.jsonl")))
+        self.assertEqual(self.saved(), {f"{SESSION}.jsonl": data})
+
+    def test_small_saved_log_that_differs_from_source_is_kept(self) -> None:
+        current = turn("user", "a")
+        # 別の内容と、元ログより先まで続いている内容
+        for old in (turn("user", "保存先にしか無いログ"), current + turn("assistant", "保存先にしか無い続き")):
+            with self.subTest(old):
+                self.write_log(current)
+                self.save()
+                dst = self.path(f"{SESSION}.jsonl")
+                os.remove(dst)
+                with open(dst, "wb") as f:
+                    f.write(old)
+                self.assertIn("kept:", self.save())
+                self.assertTrue(os.path.samefile(self.src, dst))
+                self.assertIn(old, self.saved().values())
+                count = len(self.saved())
+                self.save()
+                self.assertEqual(len(self.saved()), count)
+
+    def test_failure_to_keep_a_differing_log_leaves_it_in_place(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        dst = self.path(f"{SESSION}.jsonl")
+        os.remove(dst)
+        with open(dst, "wb") as f:
+            f.write(turn("user", "保存先にしか無いログ"))
+        before = self.saved()
+        with mock.patch.object(sc.shutil, "copyfileobj"), self.assertRaises(SystemExit):
+            self.save()
+        self.assertEqual(self.saved(), before)
+
+    def test_failed_relink_leaves_the_saved_log(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        before = self.saved()
+        os.remove(self.src)
+        self.write_log(turn("user", "a") + turn("assistant", "b"))
+        with mock.patch.object(sc.os, "link", side_effect=OSError("cross-device")), self.assertRaises(OSError):
+            self.save()
+        self.assertEqual(self.saved(), before)
+
+    def test_broken_characters_do_not_stop_the_save(self) -> None:
+        # json.dumps は対になっていないサロゲートを \ud83d として書くので、ログ自体は正しい JSON になる
+        self.write_log(turn("user", "前\ud83d後"))
+        self.save()
+        with open(self.path("t.md"), encoding="utf-8") as f:
+            self.assertIn("前?後", f.read())
+
+    def test_failed_write_keeps_the_previous_markdown(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        md = self.path("t.md")
+        with open(md, encoding="utf-8") as f:
+            before = f.read()
+        with open(self.summary, "w", encoding="utf-8") as f:
+            f.write("新しい要約")
+
+        def fail_midway(file, *args, **kwargs):
+            opened = open(file, *args, **kwargs)
+            if str(file).startswith(os.path.realpath(md)):
+                opened.write("途中まで")
+                opened.close()
+                raise OSError("disk full")
+            return opened
+
+        with mock.patch.object(sc, "open", fail_midway, create=True), self.assertRaises(OSError):
+            self.save()
+        with open(md, encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual(sorted(os.listdir(os.path.dirname(md))), [f"{SESSION}.jsonl", "t.md"])
+
+    def test_resaving_keeps_the_permissions_and_symlink_of_the_markdown(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        md = self.path("t.md")
+        real = os.path.join(self.project, "moved.md")
+        os.rename(md, real)
+        os.symlink(real, md)
+        os.chmod(real, 0o600)
+        with open(self.summary, "w", encoding="utf-8") as f:
+            f.write("新しい要約")
+        self.save()
+        self.assertTrue(os.path.islink(md))
+        self.assertEqual(os.stat(real).st_mode & 0o777, 0o600)
+        with open(real, encoding="utf-8") as f:
+            self.assertIn("新しい要約", f.read())
 
     def test_oversized_log_is_gzipped_and_summarized(self) -> None:
         data = turn("user", "質問" * 300) + turn("assistant", "回答")
@@ -159,6 +255,29 @@ class OversizedLogTests(unittest.TestCase):
         with mock.patch.object(sc.shutil, "copyfileobj"), self.assertRaises(SystemExit):
             self.save()
         self.assertEqual(self.saved(), before)
+
+    def test_tells_that_a_gzipped_log_needs_saving_again(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.assertNotIn("note:", self.save())
+        with open(self.src, "ab") as f:
+            f.write(turn("assistant", "b" * 2000))
+        self.assertEqual(self.save().count("note:"), 1)
+        self.assertEqual(self.save().count("note:"), 1)  # 変化なしの再保存でも出す
+        # 今回の保存と関係のない gz は知らせない
+        with gzip.open(os.path.join(os.path.dirname(self.path("t.md")), "other.jsonl.gz"), "wb") as f:
+            f.write(turn("user", "別のログ"))
+        self.assertEqual(self.save().count("note:"), 1)
+
+    def test_kept_old_logs_are_not_reported_as_snapshots(self) -> None:
+        self.write_log(turn("user", "a"))
+        self.save()
+        dst = self.path(f"{SESSION}.jsonl")
+        os.remove(dst)
+        with open(dst, "wb") as f:
+            f.write(turn("user", "保存先にしか無いログ"))
+        out = self.save()
+        self.assertIn("kept:", out)
+        self.assertNotIn("note:", out)
 
     def test_gzip_keeps_the_permissions_of_the_source(self) -> None:
         self.write_log(turn("user", "a" * 2000))

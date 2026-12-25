@@ -88,15 +88,15 @@ Antigravity の terminal sandbox でスクリプト本体・生ログ・vault �
 スクリプトが自動で行うこと:
 
 - セッション特定: Claude Code は `$CLAUDE_CODE_SESSION_ID` → `~/.claude/projects/`、Codex は `$CODEX_THREAD_ID` → `~/.codex/sessions/` の最新 rollout、Antigravity は `$ANTIGRAVITY_CONVERSATION_ID` → `${ANTIGRAVITY_APP_DATA_DIR:-~/.gemini/antigravity-cli}/brain/` の最新 `transcript_full.jsonl`
-- 保存先 `${dest}/YYYY-MM-DD/${session_uuid}/`（`--dest` 省略時は vault 保存先。既存セッションディレクトリがあれば再利用）の作成と jsonl のハードリンク。既存リンクは inode を比較し、atomic rename（tmpfile → rename）でソースが置き換わった stale link は貼り直す
-- 90MB を超える jsonl は、ハードリンクの代わりに `<session_uuid>.jsonl.gz` で保存する（GitHub が 100MB 超のファイルの push を拒否するため）。gzip 版は保存した時点の写しなので、会話を続けたら再保存する。保存先にしか無い内容は消さず、`*.old-<時刻>*.jsonl.gz` に残す
+- 保存先 `${dest}/YYYY-MM-DD/${session_uuid}/`（`--dest` 省略時は vault 保存先。既存セッションディレクトリがあれば再利用）の作成と jsonl のハードリンク。既存リンクは inode を比較し、atomic rename（tmpfile → rename）でソースが置き換わった stale link は貼り直す。保存先にしか無い内容（元ログの先頭と一致しない jsonl）は消さず、`*.old-<時刻>*.jsonl.gz` に残す
+- 90MB を超える jsonl は、ハードリンクの代わりに `<session_uuid>.jsonl.gz` で保存する（GitHub が 100MB 超のファイルの push を拒否するため）。gzip 版は保存した時点の写しなので、会話を続けたら再保存する（スクリプトも `note:` の行で知らせる）
 - jsonl から user/assistant のテキストを抽出（tool call・thinking・system-reminder は除外）し、frontmatter + Summary + Conversation Log の MD を同ディレクトリの `<タイトル>.md` に書き出す（resume コマンドは Claude Code が `claude --resume <id>`、Codex が `codex resume <id>`、Antigravity が `agy --resume <id>`）
 
 オプション（通常は不要）: `--session <uuid>` `--cwd <dir>` `--project-dir <dir>` `--codex-dir <dir>` `--antigravity-dir <dir>`
 
 ## Step 3: 結果を報告する
 
-スクリプトの出力（保存先パス・メッセージ数）をユーザーに伝える。`warning:` の行があれば、それも伝える。`/rename` はビルトインコマンドでツールから呼べないため、ユーザーが実行できる形で提示する:
+スクリプトの出力（保存先パス・メッセージ数）をユーザーに伝える。`note:` や `warning:` の行があれば、それも伝える。`/rename` はビルトインコマンドでツールから呼べないため、ユーザーが実行できる形で提示する:
 
 ```
 セッション名を変更するには以下を実行してください:
