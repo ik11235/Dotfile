@@ -66,11 +66,22 @@ LLM レビューは存在しないバグを自信満々に報告するので、�
 | ブランチ名 | そのブランチ | `git diff <base>...<branch>` |
 | パス | そのファイル/ディレクトリ | 変更があればその差分、なければファイル全体をレビュー対象にする |
 
+- **差分は画面に出さず、ファイルに書き出して読む**。長い出力は、実行環境の上限や、出力を短くする道具（RTK など）によって途中が省かれることがある。
+  上の表のコマンドに `> <scratchpad>/<対象>.diff` を付けて 1 回だけ書き出し（例: `gh pr diff <n> > <scratchpad>/pr-<n>.diff`）、
+  レビュアーと反証役にはそのファイルのパスを渡す。コマンドが 2 つになるときは、ファイルも分ける。
 - ベースブランチは決め打ちしない。`git symbolic-ref refs/remotes/origin/HEAD`、取れなければ `gh repo view --json defaultBranchRef` で取得する。
 - 無引数で diff が空なら、レビューせずその旨を伝えて終わる。
 - **PR モードで手元の HEAD が PR の head と違う場合**は、元の working tree を checkout しない。
   `git fetch origin pull/<n>/head` のあと `git worktree add --detach <scratchpad>/pr-<n> <head SHA>` で読み取り専用の作業場所を作り、
   サブエージェントにはそのパスを渡す。
+  - ビルドやテストに `node_modules` が要るリポジトリでは、scratchpad ではなく**リポジトリ内**の `.claude/worktrees/pr-<n>` に作り、
+    `ln -s ../../../node_modules <worktree>/node_modules` で本体の依存を使う。scratchpad（`/private/tmp`）に置くと、
+    本体（`/Users`）と共通の親ディレクトリが無く、`astro build` が `No cached compile metadata found` で落ちる（相対 symlink でも同じ）。
+  - symlink を張った worktree では、`npm ci` などの依存のインストール・追加・削除をしない。`npm ci` は symlink の先、つまり本体の
+    `node_modules` の中身を消してから入れ直す（`--ignore-scripts` を付けても、途中で失敗しても消える）。
+    インストールが要ると分かったら、先に `unlink <worktree>/node_modules` で symlink だけを外す。
+  - PR がロックファイルを変えているときは symlink にせず、worktree の中で依存をインストールする。PR が足したパッケージのスクリプトが
+    手元で動かないよう `--ignore-scripts` を付け、スクリプトが必要なら差分を確かめてからユーザーに聞く。
 - PR URL のリポジトリがカレントディレクトリと違う場合は、まず `~/ghq/github.com/<owner>/<repo>` のクローンを探して使う
   （`git remote get-url origin` が一致することを確認する）。見つからないときだけ、どこで作業するかユーザーに聞く。
 
@@ -160,6 +171,12 @@ git rev-list --count <merge-base>..origin/<base>           # ベースがどれ�
   計測できなかった項目は推測で埋めず「未計測」と返させる。
 - 1 体が 20 分を超えても返らないときは、`SendMessage` で途中までの結果を返すよう依頼し、走らせている処理を止めさせる。
 
+### 「未レビュー」が返ったとき
+
+- レビュアーが「未レビュー」と返した観点は、**指摘 0 件として扱わない**。足りなかったもの（差分・パス・ツール）を補い、別のサブエージェントで
+  1 回だけやり直す。一部のファイルだけが未レビューなら、そのファイルだけを渡す。
+- それでも残ったら、観点・ファイルと理由を結果表示の「確認できていないこと」の先頭に書く。
+
 ## 4. 統合・重複排除
 
 - 同じ箇所・同じ原因の指摘は 1 件にまとめ、出した観点をすべて記録する（複数観点から出た指摘は本物である可能性が高い）。
@@ -217,6 +234,7 @@ git rev-list --count <merge-base>..origin/<base>           # ベースがどれ�
 - path:line <指摘の要旨> — <誤検知と判断した理由 1 行>
 
 ### 確認できていないこと
+- 未レビューの観点・ファイルと理由（あれば）
 - 実行していないテスト・計測、未確認の外部仕様
 
 ### 再レビュー時のみ

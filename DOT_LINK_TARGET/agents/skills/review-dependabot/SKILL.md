@@ -18,8 +18,13 @@ $ARGUMENTS にPR番号またはPR URLを指定する。指定がない場合は�
 
 ### 1. PR情報の取得
 
-- `$ARGUMENTS` が空の場合、`gh pr list --author "app/dependabot" --state open` でオープン中のDependabot PRを一覧表示し、ユーザーにどのPRを確認するか質問する
+- `$ARGUMENTS` が空の場合、次の2つでオープン中のDependabot PRを一覧表示し、ユーザーにどのPRを確認するか質問する。旧 Dependabot Preview のPRは作者が別なので、1つ目だけでは出てこない（`--author` は1つしか効かないため、2回に分ける）
+  ```bash
+  gh pr list --author "app/dependabot" --state open --limit 100
+  gh pr list --author "app/dependabot-preview" --state open --limit 100
+  ```
 - `$ARGUMENTS` が指定されている場合、そのPR番号/URLの情報を `gh pr view` で取得する
+- 作者が `app/dependabot-preview` のPRは、手順2以降のレビューをせず**クローズ候補**として案内する。Dependabot Preview は2021年8月3日に終了していて、`@dependabot recreate` や `rebase` は効かず、更新先のバージョンも当時のまま古い。同じ更新がまだ必要なら、現行の Dependabot（`.github/dependabot.yml`）に作り直させる。クローズはユーザーに確認してから行う
 
 ### 2. 更新内容の把握
 
