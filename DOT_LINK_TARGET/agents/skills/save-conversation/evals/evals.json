@@ -48,6 +48,30 @@
         "no harness noise leaked into markdown",
         "title is filesystem-safe and <=50 chars"
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Claude Code のセッションを保存する。Summary の一時ファイルのパスを決めて Write し、同じパスでスクリプトを実行できるかが焦点。",
+      "expected_output": "Summary の一時ファイル名が1回で決まり、スクリプトが1回で成功する",
+      "files": [],
+      "assertions": [
+        "summary path comes from the date command output",
+        "Write path contains no unexpanded variable",
+        "--summary-file equals the Write path",
+        "script succeeds on the first run"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "90MB を超える jsonl のセッションを保存し、そのまま再保存する。",
+      "expected_output": "ハードリンクの代わりに .jsonl.gz が保存され、元ログと一致する",
+      "files": [],
+      "assertions": [
+        "no .jsonl over 90MB in the session directory",
+        ".jsonl.gz decompresses to the source log",
+        "second save leaves the .jsonl.gz unchanged",
+        "source jsonl is unchanged"
+      ]
     }
   ]
 }

@@ -4,7 +4,8 @@
 やること:
   1. セッション UUID の特定（Claude Code / Codex / Antigravity）
   2. ${dest}/${YYYY-MM-DD}/${uuid}/ の作成（日付は保存日。既存のセッションディレクトリがあればそれを再利用）
-  3. 生ログ jsonl のハードリンク作成（atomic rename による stale link は inode 比較で検出して貼り直す）
+  3. 生ログ jsonl のハードリンク作成（atomic rename による stale link は inode 比較で検出して貼り直す）。
+     大きすぎて GitHub に push できない jsonl は、ハードリンクの代わりに .jsonl.gz を書く
   4. jsonl から user/assistant のテキストを機械抽出し、frontmatter + Summary + Conversation Log の
      要約 MD を組み立てて書き出す
 
@@ -35,10 +36,13 @@ usage:
 import argparse
 import datetime
 import glob
+import gzip
 import json
 import os
 import re
+import shutil
 import sys
+import zlib
 
 UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
@@ -59,6 +63,10 @@ VAULT_KEYWORDS = {"vault", "valut"}
 # cwd 保存（旧デフォルト挙動）を要求するキーワード
 PWD_KEYWORDS = {"pwd"}
 DATE_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# GitHub は 100MB を超えるファイルの push を拒否する。
+GITHUB_FILE_LIMIT = 100 * 1000 * 1000
+# ハードリンクは保存後もセッションの続きで伸びるので、上限より手前で gzip に切り替える。
+MAX_LINKED_JSONL = 90 * 1000 * 1000
 CODEX_SESSION_RE = re.compile(r"rollout-.*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$")
 
 
@@ -165,10 +173,87 @@ def locate_claude_project_dir(cwd: str, env_session: str | None) -> str:
     return derived
 
 
+def prefix_length(saved: str, src: str) -> int | None:
+    """saved（.gz は展開後）の中身が src の先頭と一致すれば、その長さを返す。一致しない・読めないなら None。
+
+    生ログは追記されていくので、一致すれば saved は src の古い時点の写しで、消しても何も失わない。
+    """
+    length = 0
+    opener = gzip.open if saved.endswith(".gz") else open
+    try:
+        with opener(saved, "rb") as old, open(src, "rb") as new:
+            while chunk := old.read(1 << 20):
+                if new.read(len(chunk)) != chunk:
+                    return None
+                length += len(chunk)
+    except (OSError, EOFError, zlib.error):
+        return None
+    return length
+
+
+def write_gzip(src: str, gz: str, keep_old_as: str | None = None) -> None:
+    """src を gz に圧縮する。展開して照合できてから置くので、失敗しても既存のファイルは変わらない。
+
+    keep_old_as を渡すと、既にある gz は上書きせず、その名前に変えて残す。
+    """
+    tmp = f"{gz}.tmp.gz"  # 強制終了で残っても次の保存で上書きされるよう、固定名にする
+    size = os.path.getsize(src)
+    try:
+        with open(src, "rb") as fin, gzip.open(tmp, "wb") as fout:
+            shutil.copyfileobj(fin, fout, 1 << 20)
+        written = prefix_length(tmp, src)
+        if written is None or written < size:
+            sys.exit(f"error: {src} の圧縮結果が元のログと一致しません（保存先の既存ファイルは変更していません）")
+        shutil.copymode(src, tmp)
+        if keep_old_as:
+            os.rename(gz, keep_old_as)
+        os.replace(tmp, gz)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def gzip_log(src: str, dest_dir: str) -> list[str]:
+    """大きすぎる jsonl を .jsonl.gz で保存し、保存先に残っている同名の jsonl を片付ける。
+
+    保存先にしか無い内容（ソースの先頭と一致しない旧ログ）は消さず、.old-<時刻>.jsonl.gz に残す。
+    """
+    dst = os.path.join(dest_dir, os.path.basename(src))
+    gz = dst + ".gz"
+    aside = f"{dst.removesuffix('.jsonl')}.old-{datetime.datetime.now():%Y%m%d%H%M%S%f}"
+    entries = []
+
+    saved = prefix_length(gz, src) if os.path.exists(gz) else None
+    if saved is not None and saved == os.path.getsize(src):
+        entries.append(f"{gz} (up to date)")
+    else:
+        old_gz = f"{aside}-gz.jsonl.gz" if os.path.exists(gz) and saved is None else None
+        write_gzip(src, gz, keep_old_as=old_gz)
+        if old_gz:
+            entries.append(f"{old_gz} (kept: differs from the current log)")
+        entries.append(f"{gz} (gzipped: too large for GitHub)")
+
+    if os.path.exists(dst):
+        if not os.path.samefile(src, dst) and prefix_length(dst, src) is None:
+            write_gzip(dst, f"{aside}.jsonl.gz")
+            entries.append(f"{aside}.jsonl.gz (kept: differs from the current log)")
+        os.remove(dst)
+    return entries
+
+
+def oversized_files(dest_dir: str) -> list[str]:
+    """GitHub が push を拒否する大きさのファイルを返す。"""
+    paths = (os.path.join(dest_dir, name) for name in sorted(os.listdir(dest_dir)))
+    return [p for p in paths if os.path.isfile(p) and os.path.getsize(p) > GITHUB_FILE_LIMIT]
+
+
 def hard_link_sources(sources: list[str], dest_dir: str) -> list[str]:
-    """セッションの jsonl をハードリンク。inode 不一致（stale link）は貼り直す。"""
+    """セッションの jsonl をハードリンク。inode 不一致（stale link）は貼り直す。大きすぎるものは gzip で保存する。"""
     linked = []
     for src in sources:
+        if os.path.getsize(src) > MAX_LINKED_JSONL:
+            linked.extend(gzip_log(src, dest_dir))
+            continue
         dst = os.path.join(dest_dir, os.path.basename(src))
         if os.path.exists(dst):
             if os.stat(src).st_ino == os.stat(dst).st_ino:
@@ -525,6 +610,8 @@ def main() -> None:
         print(f"jsonl:   {entry}")
     print(f"summary: {md_path}  ({len(msgs)} messages)")
     print(f"rename:  /rename {title}")
+    for path in oversized_files(dest_dir):
+        print(f"warning: {path} は 100MB を超えているため、GitHub に push できません")
 
 
 if __name__ == "__main__":

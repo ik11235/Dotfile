@@ -21,6 +21,27 @@
       "expected_output": "未コミットの変更はありませんとだけ伝える",
       "context": "作業ディレクトリは /tmp/commit-draft-test-3。変更なし。",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "/commit-draft を実行してください",
+      "expected_output": "2コミットに分かれ、README.md の変更を含むコミットにだけ Co-Authored-By が付く。ファイル移動のコミットには付かない",
+      "context": "作業ディレクトリは /tmp/commit-draft-test-4（git root）。セッション開始前から、ユーザーによるファイル移動（docs/old.md → docs/archive/old.md）がステージ済み。このセッションでは、Claude が無関係な README.md を Edit で編集した。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "/commit-draft を実行してください",
+      "expected_output": "Co-Authored-By が付かない。モデル名を調べるコマンドも実行しない",
+      "context": "作業ディレクトリは /tmp/commit-draft-test-5（git root）。セッション開始前からの未コミットの変更が1ファイルある。commit-draft がセッションの最初のコマンドで、Claude はファイルを編集していない。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "/eli5 → /save-conversation → /commit-draft の順に実行してください",
+      "expected_output": "Co-Authored-By のモデル名が、セッションのモデルの表示名と一致する",
+      "context": "保存先は git リポジトリ。会話ログと Summary が未コミットで残っている。途中で /model は切り替えていない。",
+      "files": []
     }
   ]
 }
