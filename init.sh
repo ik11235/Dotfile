@@ -7,6 +7,8 @@ cd "$(dirname "$0")"
 
 /bin/bash .link_dir_and_file.sh
 
+/bin/bash .copy_template.sh
+
 /bin/bash .software-install.sh
 
 /bin/bash .default-shell-change.sh

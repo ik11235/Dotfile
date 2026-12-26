@@ -9,7 +9,7 @@ dotfile
 
 # 対応 OS
 
-- **macOS**: 全スクリプト (`.link_dir_and_file.sh` / `.software-install.sh` / `.default-shell-change.sh` / `.mac-init.sh` / `.powerline-fonts-install.sh`) が動作する
+- **macOS**: 全スクリプト (`.link_dir_and_file.sh` / `.copy_template.sh` / `.software-install.sh` / `.default-shell-change.sh` / `.mac-init.sh` / `.powerline-fonts-install.sh`) が動作する
 - **Linux**: `.mac-init.sh` / `.powerline-fonts-install.sh` は macOS 専用のため実行時に警告表示でスキップ、`.software-install.sh` の Linux 分岐は未実装。シェル / エディタ等の設定ファイル本体 (zsh, fish, mise, direnv, Emacs, Git 等) は利用可能
 
 # 管理対象
@@ -21,9 +21,9 @@ dotfile
 - Git / GitHub CLI: `~/.config/git/config`, `~/.config/gh/config.yml`
 - AI エージェント共通の指示: `~/.agents/AGENTS.md`。Claude Code の `~/.claude/CLAUDE.md`、Codex の `~/.codex/AGENTS.md`、Antigravity の `~/.gemini/AGENTS.md` はすべてこのファイルへのリンク。ツール固有の記述はここに書かず、Claude Code なら `~/.claude/rules/` に置く（例: RTK の説明 `rules/rtk.md`。user-level rule として全プロジェクトで読み込まれる）
 - Claude Code: `~/.claude/` 以下 (`CLAUDE.md` / `rules` / `settings.json` / `agents` / `skills` / `statusline-command.sh`)
-- Codex: `~/.codex/` 以下。共有設定は `config.template.toml`、実際の `config.toml` と実行時状態はマシンごとに管理する
+- Codex: `~/.codex/` 以下。共有設定は `config.template.toml`、実際の `config.toml` と実行時状態はマシンごとに管理する。`config.toml` は、なければ `init.sh` がテンプレートから作る（[テンプレートのコピー](#テンプレートのコピー)）
 - Antigravity CLI (`agy`): `~/.gemini/` 以下。Gemini CLI・Antigravity の認証や履歴と同居するため、`.gitignore` で管理対象（`AGENTS.md` / `config/skills` / `config/hooks.json` / `config/agents/*.md` / `config/rules/rtk.md` / `antigravity-cli/statusline-command.sh` / `antigravity-cli/settings.template.json`）だけを列挙し、それ以外の実行時状態はマシンごとに管理する
-  - 共有設定（タイトル表示の `title` とステータスラインの `statusLine`）は `antigravity-cli/settings.template.json`。agy が読むのは同じディレクトリの `settings.json` なので、この2つのキーを手で反映する。`settings.json` は信頼したフォルダの絶対パスや許可ルールを含むため、マシンごとに管理する
+  - 共有設定（タイトル表示の `title` とステータスラインの `statusLine`）は `antigravity-cli/settings.template.json`。agy が読むのは同じディレクトリの `settings.json` で、なければ `init.sh` がテンプレートから作る。すでにあるマシンでは、この2つのキーを手で反映する。`settings.json` は信頼したフォルダの絶対パスや許可ルールを含むため、マシンごとに管理する
   - カスタム subagents は Claude Code（`~/.claude/agents/*.md`）を正本とし、`~/.bin/agent-config-sync sync` で Antigravity 形式（`~/.gemini/config/agents/*.md`）を生成する。`SessionStart` フック（`check-agent-config-sync.sh`）で双方の差分を自動検知する
 - 共通 AI フック: `~/.agents/hooks/`。Claude Code（`~/.claude/settings.json`）と Antigravity（`~/.gemini/config/hooks.json`）の両方から呼び出し、stdin の JSON 形式（`hookEventName` の有無）で出力を切り替える
 - 共通 AI スキル: `~/.agents/skills/`。Claude Code の `~/.claude/skills` と Antigravity の `~/.gemini/config/skills` はこのディレクトリへのリンクで、Codex と同じスキル実体を参照する
@@ -55,11 +55,19 @@ git clone https://github.com/ik11235/Dotfile.git ~/ghq/github.com/ik11235/Dotfil
 
 - `DOT_LINK_TARGET/**` — 先頭 `.` 付きで `$HOME` 直下にシンボリックリンクを張る対象 (例: `DOT_LINK_TARGET/zshrc` → `~/.zshrc`)
 - `LINK_TARGET/**` — そのままの名前で `$HOME` 直下にシンボリックリンクを張る対象 (例: `LINK_TARGET/foo` → `~/foo`。現在は `.gitkeep` のみで空。Brewfile は `DOT_LINK_TARGET/Brewfile` → `~/.Brewfile` で `brew bundle --global` が読む)
-- `init.sh` — 上記のリンクを張り、必要に応じてソフトウェアをインストールするエントリポイント
+- `init.sh` — 上記のリンクを張り、テンプレートから設定ファイルを作り、必要に応じてソフトウェアをインストールするエントリポイント
 
 ## リンクの仕様
 
 `DOT_LINK_TARGET` / `LINK_TARGET` の **トップレベル** のファイル・ディレクトリのみをリンク対象とする。サブディレクトリはリンクせず、既に同名のファイル・ディレクトリ・リンクが `$HOME` に存在する場合は `<path>: already exists, skip.` と表示してスキップする。
+
+## テンプレートのコピー
+
+`DOT_LINK_TARGET` / `LINK_TARGET` の中で Git 管理しているテンプレートを、ファイル名から `.template` を除いた名前で同じディレクトリにコピーする (例: `config.template.toml` → `config.toml`、`local.template` → `local`)。コピー先の権限は 600 にする。
+
+コピー先に同名のファイル・ディレクトリ・リンクがあれば上書きせず、`<path>: already exists, skip.` と表示してスキップする。そのため、設定ファイルがすでにあるマシンでは、テンプレートの変更を手で反映する。
+
+テンプレートを追加するときは、コピー先を `.gitignore` の対象にする。
 
 ## init.sh が呼ぶサブスクリプト
 
@@ -68,6 +76,7 @@ git clone https://github.com/ik11235/Dotfile.git ~/ghq/github.com/ik11235/Dotfil
 | スクリプト | 内容 | OS |
 | --- | --- | --- |
 | `.link_dir_and_file.sh` | `DOT_LINK_TARGET` / `LINK_TARGET` のシンボリックリンク作成 | 共通 |
+| `.copy_template.sh` | Git 管理しているテンプレートから設定ファイルを作成 (既存のファイルは上書きしない) | 共通 |
 | `.software-install.sh` | Brewfile からの一括インストール (macOS のみ) | 共通呼び出し、処理は macOS のみ |
 | `.default-shell-change.sh` | zsh をログインシェルに設定 | 共通 |
 | `.mac-init.sh` | macOS 固有の `defaults write` 等 | macOS のみ (`init.sh` 側で uname 判定) |
