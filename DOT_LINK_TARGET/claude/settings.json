@@ -208,48 +208,20 @@
     }
   },
   "language": "japanese",
-  "autoUpdatesChannel": "stable",
-  "tui": "default",
-  "voice": {
-    "enabled": true,
-    "mode": "hold"
-  },
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": false,
-    "excludedCommands": [
-      "adb"
-    ],
     "network": {
-      "allowUnixSockets": [
-        "~/Library/Application Support/rex/server.sock"
-      ],
       "allowedDomains": [
         "github.com",
         "api.github.com"
+      ],
+      "allowUnixSockets": [
+        "~/Library/Application Support/rex/server.sock"
       ]
-    }
-  },
-  "showThinkingSummaries": true,
-  "skipWorkflowUsageWarning": true,
-  "theme": "auto",
-  "preferredNotifChannel": "iterm2",
-  "switchModelsOnFlag": true,
-  "autoMode": {
-    "soft_deny": [
-      "$defaults",
-      "Never write to Todoist outside the 'claude code' project (id in $TODOIST_CLAUDE_PROJECT_ID); other Todoist projects are read-only unless the user explicitly confirms in the current turn",
-      "Never run git checkout or git switch to another branch in the main working tree; create a git worktree instead",
-      "Never merge a PR with --squash or --rebase unless the user explicitly asks"
-    ],
-    "hard_deny": [
-      "Never send Slack messages, create or update Jira issues, or create or update Notion pages unless the user explicitly asks for that specific action in the current turn"
-    ],
-    "environment": [
-      "Source control: github.com/ik11235 and repos under it, cloned via ghq into ~/ghq/github.com/",
-      "Dotfiles: ~/.claude is a symlink into the user's own public dotfiles repo (~/ghq/github.com/ik11235/Dotfile); never write secrets or work-specific details there",
-      "Personal notes: the user's own private notes repository lives under ~/ghq/github.com/ik11235/; commits there go directly to master",
-      "Task tracking: the Todoist MCP server is connected to the user's personal account"
+    },
+    "excludedCommands": [
+      "adb"
     ]
   },
   "modelSettings": {
@@ -282,6 +254,37 @@
     },
     "claude-opus-4-7": {
       "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
     }
+  },
+  "autoUpdatesChannel": "stable",
+  "tui": "default",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "showThinkingSummaries": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "preferredNotifChannel": "iterm2",
+  "switchModelsOnFlag": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Never write to Todoist outside the 'claude code' project (id in $TODOIST_CLAUDE_PROJECT_ID); other Todoist projects are read-only unless the user explicitly confirms in the current turn",
+      "Never run git checkout or git switch to another branch in the main working tree; create a git worktree instead",
+      "Never merge a PR with --squash or --rebase unless the user explicitly asks"
+    ],
+    "hard_deny": [
+      "Never send Slack messages, create or update Jira issues, or create or update Notion pages unless the user explicitly asks for that specific action in the current turn"
+    ],
+    "environment": [
+      "Source control: github.com/ik11235 and repos under it, cloned via ghq into ~/ghq/github.com/",
+      "Dotfiles: ~/.claude is a symlink into the user's own public dotfiles repo (~/ghq/github.com/ik11235/Dotfile); never write secrets or work-specific details there",
+      "Personal notes: the user's own private notes repository lives under ~/ghq/github.com/ik11235/; commits there go directly to master",
+      "Task tracking: the Todoist MCP server is connected to the user's personal account"
+    ]
   }
 }
