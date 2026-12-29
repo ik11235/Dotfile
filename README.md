@@ -37,7 +37,7 @@ dotfile
 
 # mise による dotfile 管理（移行中）
 
-`mise.toml`（リポジトリ直下）が、何をどこへ、どの方式で置くかの一覧（mise 2026.12.21 以上）。`~/.agents` はディレクトリごとリンクし、ほかのディレクトリ（`~/.claude` や `~/.config` など）は実ディレクトリにして git 管理のファイルだけをリンクするため、実行時データがリポジトリに入らない。`init.sh` は次の段階まで従来のリンクスクリプトを使う。
+`mise.toml`（リポジトリ直下）が、何をどこへリンクするかの一覧（mise 2026.12.21 以上）。`~/.claude` や `~/.config` などはディレクトリごとリンクするため、アプリや手元での変更はそのまま `git diff` に出る。`~/.gnupg` だけは鍵をリポジトリの外に置くため、実ディレクトリにして設定ファイルだけをリンクする。`init.sh` は次の段階まで従来のリンクスクリプトを使う。
 
 ```shell
 cd ~/ghq/github.com/ik11235/Dotfile
@@ -46,6 +46,10 @@ mise dot status # 差分の確認
 mise dot apply  # 反映
 ```
 
+リンク先に別の実ファイルや実ディレクトリがあると、`mise dot apply` は上書きせずに止まる。
+
+`~/.claude` と `~/.config` の直下は、`.gitignore` で許可したものだけが git 管理の対象になる。新しいアプリの設定を管理するときは、`DOT_LINK_TARGET/config/.gitignore` に許可の行を足す。
+
 ## マシンごとのファイル
 
 次のファイルは git 管理の対象外。
@@ -53,16 +57,6 @@ mise dot apply  # 反映
 - `mise.local.toml` / `mise.<env>.local.toml` — そのマシンだけの mise の指定
 - `.miserc.local.toml` — そのマシンで使う mise の environment の指定
 - `Brewfile.local` — そのマシンだけの Homebrew パッケージ（`brew bundle --file=Brewfile.local` で入れる）
-
-## ディレクトリリンクからの移行
-
-従来の方式で `~/.<name>` がリポジトリへのディレクトリリンクになっているマシンでは、`mise dot apply` はエラーで止まる。該当するツール（Claude Code / Codex / agy）を終了し、通常のターミナルから1ディレクトリずつ移行する。
-
-```shell
-/bin/bash .migrate-to-mise.sh codex
-```
-
-リンクを外して中身を `~/.<name>` へ移し、git 管理のファイルをリポジトリに戻して、ファイル単位のリンクを張る。途中で止まった場合は同じコマンドを再実行する。対象のディレクトリに未コミットの変更があると実行しない。置き換えられたファイルは mise が `~/.local/state/mise/dotfiles-backups/` に残す。
 
 # インストール
 
@@ -115,5 +109,5 @@ git clone https://github.com/ik11235/Dotfile.git ~/ghq/github.com/ik11235/Dotfil
 
 - `shellscript-syntax-check` — `bash -n` / `zsh -n` / `fish -n` / `shellcheck` で dotfile 内のシェルを検証
 - `actionlint` — GitHub Actions workflow 自体を lint
-- `mise-dotfiles` — `.github/scripts/test-mise-dotfiles.sh` を Linux と macOS で実行し、`mise.toml` と移行スクリプトの振る舞いを検証する（手元でも同じスクリプトを実行できる）
+- `mise-dotfiles` — `.github/scripts/test-mise-dotfiles.sh` を Linux と macOS で実行し、`mise.toml` と `.gitignore` の振る舞いを検証する（手元でも同じスクリプトを実行できる）
 - `yamllint` — workflow、`dependabot.yml`、`DOT_LINK_TARGET/config/gh/config.yml`、`DOT_LINK_TARGET/config/gh-dash/config.yml` を lint (`.yamllint.yml` でルール設定)

@@ -7,14 +7,7 @@ command -v mise >/dev/null || { echo "mise が見つかりません" >&2; exit 1
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/mise-dotfiles-test.XXXXXX")
 tmp=$(cd "$tmp" && pwd -P)
-mkdir "$tmp/stub" "$tmp/tmp" "$tmp/template" "$tmp/elsewhere"
-
-cat > "$tmp/stub/pgrep" <<'STUB'
-#!/bin/bash
-for last; do :; done
-[ "$last" = "${STUB_RUNNING:-}" ]
-STUB
-chmod +x "$tmp/stub/pgrep"
+mkdir "$tmp/tmp" "$tmp/template" "$tmp/elsewhere"
 
 fail() {
   echo "NG: $*" >&2
@@ -48,14 +41,8 @@ copy_working_tree | tar -xf - -C "$tmp/template"
   git -C "$tmp/template" -c user.name=test -c user.email=test@example.com commit -qm test
 )
 
-names=""
-for d in "$tmp/template"/DOT_LINK_TARGET/*/; do
-  name=$(basename "$d")
-  [ "$name" = agents ] || names="$names $name"
-done
-
 in_env() {
-  env -i HOME="$H" XDG_CONFIG_HOME="$H/.config" PATH="$tmp/stub:$PATH" TMPDIR="$tmp/tmp" \
+  env -i HOME="$H" XDG_CONFIG_HOME="$H/.config" PATH="$PATH" TMPDIR="$tmp/tmp" \
     MISE_DATA_DIR="$E/mise-data" MISE_STATE_DIR="$E/mise-state" MISE_CACHE_DIR="$E/mise-cache" \
     MISE_OFFLINE=1 "$@"
 }
@@ -83,11 +70,7 @@ run_ng() {
 }
 
 apply() {
-  run_ok mise -C "$R" dot apply --yes "$@"
-}
-
-migrate() {
-  run_ok /bin/bash "$R/.migrate-to-mise.sh" "$@"
+  run_ok mise -C "$R" dot apply --yes
 }
 
 snapshot() {
@@ -103,34 +86,30 @@ assert_unchanged() {
   [ "$(snapshot)" = "$1" ] || fail "$2: 状態が変わりました"
 }
 
-assert_repo_clean() {
-  local changes
-  changes=$(git -C "$R" status --porcelain --ignored -- "$@")
-  [ -z "$changes" ] || fail "リポジトリに変更や追跡外のファイルがあります:
-$changes"
+repo_changes() {
+  git -C "$R" status --porcelain
 }
 
-links_to_unresolvable_link() {
-  [ -L "$2" ] && [ ! -e "$2" ] && [ "$(readlink "$1")" = "$2" ]
+same_unresolvable_link() {
+  [ -L "$2" ] && [ ! -e "$2" ] && [ "$(readlink "$1")" = "$(readlink "$2")" ]
 }
 
 assert_deployed() {
   local f target count=0
   while IFS= read -r -d '' f; do
-    case "${f##*/}" in
-      .gitignore | *.template.*) continue ;;
+    case "$f" in
+      DOT_LINK_TARGET/gnupg/.gitignore) continue ;;
     esac
     target="$H/.${f#DOT_LINK_TARGET/}"
-    [ "$target" -ef "$R/$f" ] || links_to_unresolvable_link "$target" "$R/$f" \
-      || fail "$target がリポジトリの $f を指していません"
+    [ "$target" -ef "$R/$f" ] || same_unresolvable_link "$target" "$R/$f" \
+      || fail "$target がリポジトリの $f ではありません"
     count=$((count + 1))
-  done < <(git -C "$R" ls-files -z -- "DOT_LINK_TARGET/${1:-}")
-  [ "$count" -gt 0 ] || fail "確認対象がありません: ${1:-全体}"
+  done < <(git -C "$R" ls-files -z -- DOT_LINK_TARGET)
+  [ "$count" -gt 0 ] || fail "確認対象がありません"
 }
 
-assert_regular_600() {
-  [ -f "$1" ] && [ ! -L "$1" ] || fail "$1 は通常のファイルではありません"
-  [ "$(ls -ld "$1" | cut -c1-10)" = "-rw-------" ] || fail "$1 の権限が 600 ではありません"
+assert_mode() {
+  [ "$(ls -ld "$2" | cut -c1-10)" = "$1" ] || fail "$2 の権限が $1 ではありません"
 }
 
 link_like_init_sh() {
@@ -140,170 +119,79 @@ link_like_init_sh() {
   done
 }
 
-runtime_file() {
-  case "$1" in
-    bin) echo hub ;;
-    claude) echo history.jsonl ;;
-    codex) echo auth.json ;;
-    config) echo gcloud/token ;;
-    emacs.d) echo recentf ;;
-    gemini) echo oauth_creds.json ;;
-    gnupg) echo trustdb.gpg ;;
-    zsh.d) echo zshrc_mac_private ;;
-    *) fail "runtime_file に $1 の実行時データの例を追加してください" ;;
-  esac
-}
-
-local_files() {
-  runtime_file "$1"
-  case "$1" in
-    codex) echo config.toml ;;
-    gemini) echo antigravity-cli/settings.json ;;
-  esac
-}
-
-write_local_files() {
-  local name=$1 file
-  for file in $(local_files "$name"); do
-    mkdir -p "$(dirname "$R/DOT_LINK_TARGET/$name/$file")"
-    echo "local $name $file" > "$R/DOT_LINK_TARGET/$name/$file"
-    git -C "$R" check-ignore -q "DOT_LINK_TARGET/$name/$file" || fail "$name/$file が ignore されていません"
-  done
-}
-
-assert_migrated() {
-  local name=$1 file
-  [ -d "$H/.$name" ] && [ ! -L "$H/.$name" ] || fail "$H/.$name が実ディレクトリではありません"
-  for file in $(local_files "$name"); do
-    [ "$(cat "$H/.$name/$file")" = "local $name $file" ] || fail "$H/.$name/$file の内容が失われました"
-    [ ! -L "$H/.$name/$file" ] || fail "$H/.$name/$file がリンクになりました"
-    [ ! -e "$R/DOT_LINK_TARGET/$name/$file" ] || fail "$name/$file がリポジトリに残っています"
-  done
-  assert_repo_clean "DOT_LINK_TARGET/$name"
-  assert_deployed "$name/"
-}
-
 new_env empty
 trust
 apply
 assert_deployed
-for name in $names; do
-  [ -d "$H/.$name" ] && [ ! -L "$H/.$name" ] || fail "$H/.$name が実ディレクトリではありません"
-done
 run_ok mise -C "$R" dot status --missing
 before=$(snapshot)
 apply
 assert_unchanged "$before" "2回目の apply"
+[ -z "$(repo_changes)" ] || fail "apply でリポジトリに差分ができました"
 ok "空の HOME に apply でき、2回目は何も変えない"
 
-mkdir -p "$H/.config/gcloud" "$H/.config/newapp"
-echo secret > "$H/.codex/auth.json"
-echo secret > "$H/.config/gcloud/token"
-echo state > "$H/.config/newapp/state"
-assert_repo_clean
-ok ".codex と .config の実行時ファイルはリポジトリに現れない"
-
-[ "$(ls -ld "$H/.gnupg" | cut -c1-10)" = "drwx------" ] || fail "$H/.gnupg の権限が 700 ではありません"
-ok ".gnupg は 700"
+assert_mode drwx------ "$H/.gnupg"
+echo key > "$H/.gnupg/secret"
+[ ! -e "$R/DOT_LINK_TARGET/gnupg/secret" ] || fail ".gnupg の鍵がリポジトリ側に書かれました"
+ok ".gnupg は 700 の実ディレクトリで、鍵はリポジトリに入らない"
 
 for file in "$H/.codex/config.toml" "$H/.gemini/antigravity-cli/settings.json"; do
-  assert_regular_600 "$file"
+  assert_mode -rw------- "$file"
   echo "# user edit" >> "$file"
   apply
-  apply --force
-  assert_regular_600 "$file"
   grep -q '^# user edit$' "$file" || fail "$file の手元の変更が失われました"
 done
-ok "テンプレート由来の設定は 600 の通常ファイルで、手元の変更は再 apply で残る"
+ok "テンプレート由来の設定は 600 で、手元の変更は再 apply で残る"
 
-new_env guard
-trust
-ln -s "$R/DOT_LINK_TARGET/codex" "$H/.codex"
-write_local_files codex
-before=$(snapshot)
-run_ng mise -C "$R" dot apply --yes
-grep -q '\.migrate-to-mise\.sh codex' "$tmp/out" || fail "移行スクリプトの案内がありません"
-run_ng mise -C "$R" dot apply --yes --force
-run_ng mise -C "$R" dot apply --yes "$H/.zshrc"
-assert_unchanged "$before" "ガードで止まった apply"
-ok "ディレクトリリンクが残っていると apply は何も変えずに失敗する"
-
-new_env migrate
+new_env linked
 trust
 link_like_init_sh
-for name in $names; do
-  write_local_files "$name"
-done
-for name in $names; do
-  migrate "$name"
-  assert_migrated "$name"
-  before=$(snapshot)
-  migrate "$name"
-  assert_unchanged "$before" "$name の2回目の移行"
-  ok "$name を移行でき、再実行は何も変えない"
-done
+rm "$H/.gnupg"
+mkdir "$H/.gnupg"
+echo auth > "$H/.codex/auth.json"
+echo mine > "$H/.codex/config.toml"
+mkdir -p "$H/.claude/projects"
+echo log > "$H/.claude/projects/session"
 apply
-run_ok mise -C "$R" dot status --missing
 assert_deployed
-assert_repo_clean
-ok "全ディレクトリの移行後に apply 全体が通る"
+[ "$(cat "$H/.codex/auth.json" "$H/.codex/config.toml" "$H/.claude/projects/session")" = "auth
+mine
+log" ] || fail "実行時データか手元の設定が変わりました"
+ok "init.sh でリンク済みの HOME では、実行時データと手元の設定を変えない"
 
-for name in codex config; do
-  for stage in rm mv restore; do
-    new_env "resume-$name-$stage"
-    trust
-    link_like_init_sh
-    write_local_files "$name"
-    rm "$H/.$name"
-    if [ "$stage" != rm ]; then
-      mv "$R/DOT_LINK_TARGET/$name" "$H/.$name"
-    fi
-    if [ "$stage" = restore ]; then
-      git -C "$R" restore -- "DOT_LINK_TARGET/$name"
-    fi
-    migrate "$name"
-    assert_migrated "$name"
-    ok "$name: $stage の直後で中断しても再実行で収束する"
-  done
-done
+cp "$H/.claude/settings.json" "$tmp/new-settings"
+echo >> "$tmp/new-settings"
+mv "$tmp/new-settings" "$H/.claude/settings.json"
+[ "$(repo_changes)" = " M DOT_LINK_TARGET/claude/settings.json" ] \
+  || fail "作り直して保存した設定が git diff に出ません: $(repo_changes)"
+git -C "$R" restore .
+ok "アプリがファイルを作り直して保存しても git diff に出る"
 
-refuses() {
-  local message=$1 before
-  shift
-  before=$(snapshot)
-  run_ng "$@"
-  grep -q -- "$message" "$tmp/out" || fail "想定と違う理由で失敗しました（期待: $message）: $*"
-  assert_unchanged "$before" "拒否: $*"
-  ok "拒否する: $message ($*)"
-}
+mkdir -p "$H/.config/newapp" "$H/.claude/new-state"
+echo token > "$H/.config/newapp/token"
+echo token > "$H/.claude/new-state/token"
+echo token > "$H/.claude/new-token.json"
+[ -z "$(repo_changes)" ] || fail "許可していないファイルが commit 対象になります: $(repo_changes)"
+echo new > "$H/.config/fish/conf.d/new.fish"
+echo new > "$H/.claude/agents/new.md"
+[ "$(repo_changes | wc -l | tr -d ' ')" = 2 ] || fail "管理対象に足したファイルが見えません: $(repo_changes)"
+ok "未知のアプリのファイルは無視し、管理対象に足したファイルは git status に出る"
 
-new_env refuse
-link_like_init_sh
-for name in $names; do
-  write_local_files "$name"
-done
-script="$R/.migrate-to-mise.sh"
-
-refuses "trust" /bin/bash "$script" bin
+new_env conflict
 trust
+mkdir "$H/.gnupg"
+echo mine > "$H/.gnupg/gpg-agent.conf"
+run_ng mise -C "$R" dot apply --yes
+[ "$(cat "$H/.gnupg/gpg-agent.conf")" = mine ] || fail "既存の実ファイルが上書きされました"
+ok "リンク先に別の実ファイルがあれば、apply は上書きせずに失敗する"
 
-refuses "agents" /bin/bash "$script" agents
-refuses "git 管理のディレクトリではありません" /bin/bash "$script" nosuch
-refuses "git 管理のディレクトリではありません" /bin/bash "$script" zshrc
-refuses "不正な名前" /bin/bash "$script" .
-refuses "git 管理のディレクトリではありません" /bin/bash "$script" bin nosuch
-
-echo "# dirty" >> "$R/DOT_LINK_TARGET/codex/config.template.toml"
-refuses "未コミットの変更" /bin/bash "$script" codex
-git -C "$R" restore -- DOT_LINK_TARGET/codex/config.template.toml
-
-refuses "codex が実行中" env STUB_RUNNING=codex /bin/bash "$script" codex
-refuses "claude が実行中" env STUB_RUNNING=claude /bin/bash "$script" claude
-refuses "agy が実行中" env STUB_RUNNING=agy /bin/bash "$script" gemini
-refuses "Claude Code の中" env CLAUDECODE=1 /bin/bash "$script" claude
-
-rm "$H/.bin"
-ln -s "$tmp/elsewhere" "$H/.bin"
-refuses "以外を指すリンク" /bin/bash "$script" bin
+new_env gnupg-linked
+trust
+link_like_init_sh
+before=$(snapshot)
+run_ng mise -C "$R" dot apply --yes --force
+grep -q 'gnupg がリンクになっています' "$tmp/out" || fail "想定と違う理由で失敗しました"
+assert_unchanged "$before" ".gnupg がリンクのときの apply"
+ok ".gnupg がリンクのままなら、apply は何も変えずに失敗する"
 
 echo "すべて成功しました。tmp: $tmp"
