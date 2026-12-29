@@ -10,6 +10,7 @@ gws/*
 # 実行時状態・鍵を誤コミットしないよう除外する
 .mono/
 colab-cli/
+cagent/
 
 # 公開しない Rex 設定（init.lua から読み込む）
 rex/private.lua

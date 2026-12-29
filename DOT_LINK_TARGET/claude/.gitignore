@@ -49,3 +49,6 @@ __pycache__/
 
 # pstack Orchestrate の実行時状態（brief・レビューコメントを含むため commit しない）
 /orchestrate/
+
+# /buddy のコレクション（アカウント ID を含むため commit しない）
+/cc-plugin-buddy/
