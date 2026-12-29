@@ -1,16 +1,14 @@
-hub
-gcloud/
-Melonbooks/
-iterm2/AppSupport
-github-copilot/
-jgit/config
-
-gws/*
-
-# 実行時状態・鍵を誤コミットしないよう除外する
-.mono/
-colab-cli/
-cagent/
+# ~/.config にはアプリが認証情報や実行時状態を作るため、管理するアプリだけを許可する
+/*
+!/.gitignore
+!/devin/
+!/fish/
+!/gh/
+!/gh-dash/
+!/git/
+!/mise/
+!/rex/
+!/zed/
 
 # 公開しない Rex 設定（init.lua から読み込む）
-rex/private.lua
+/rex/private.lua
