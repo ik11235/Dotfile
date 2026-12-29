@@ -1,4 +1,4 @@
-- 常に日本語で簡潔に応答する
-- ブランチ作業は元の working tree を切り替えず `git worktree` を使い、完了後に削除する
-- Todoist の書き込みは「claude code」（`TODOIST_CLAUDE_PROJECT_ID`）配下のみ。他は原則 Read-Only で、書き込み前に明示確認を取る
-- Web 取得が 402/403・bot チャレンジ・空本文（SPA）で失敗したら `~/.local/bin/obscura --stealth fetch '<URL>' --dump markdown 2>/dev/null | head -c 30000` で再取得する（サンドボックス内は対象ホストを許可、ログイン誘導のみは失敗扱い）。bot 対策回避の禁止明示・ログイン/課金必須・大量収集には使わない
+- 常に日本語で簡潔に応答
+- ブランチ作業は working tree を切り替えず `git worktree` で行い、完了後削除
+- Todoist 書き込みは「claude code」（`TODOIST_CLAUDE_PROJECT_ID`）のみ。他は原則 Read-Only（要明示確認）
+- Web 取得失敗時は `~/.local/bin/obscura --stealth fetch '<URL>' --dump markdown | head -c 30000` で再取得（サンドボックス内は対象ホスト通信許可、ログイン誘導のみ失敗）。bot 対策回避の禁止明示・ログイン/課金必須・大量収集は不可
