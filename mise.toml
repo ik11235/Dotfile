@@ -1,0 +1,89 @@
+min_version = "2026.12.21"
+
+[settings]
+dotfiles.root = "{{config_root}}/DOT_LINK_TARGET"
+
+[dotfiles]
+"~/.Brewfile" = "DOT_LINK_TARGET/Brewfile"
+"~/.aspell.conf" = "DOT_LINK_TARGET/aspell.conf"
+"~/.curlrc" = "DOT_LINK_TARGET/curlrc"
+"~/.psqlrc" = "DOT_LINK_TARGET/psqlrc"
+"~/.textlintrc" = "DOT_LINK_TARGET/textlintrc"
+"~/.tmux.conf" = "DOT_LINK_TARGET/tmux.conf"
+"~/.zlogin" = "DOT_LINK_TARGET/zlogin"
+"~/.zlogout" = "DOT_LINK_TARGET/zlogout"
+"~/.zprofile" = "DOT_LINK_TARGET/zprofile"
+"~/.zshenv" = "DOT_LINK_TARGET/zshenv"
+"~/.zshrc" = "DOT_LINK_TARGET/zshrc"
+# skills CLI が作る新規ファイルも commit するため、ディレクトリごとリンクする
+"~/.agents" = { source = "DOT_LINK_TARGET/agents", mode = "symlink" }
+
+[dotfile_groups.bin]
+target = "~/.bin"
+manifest = "git"
+exclude = [".gitignore"]
+
+[dotfile_groups.claude]
+target = "~/.claude"
+manifest = "git"
+exclude = [".gitignore"]
+
+[dotfile_groups.codex]
+target = "~/.codex"
+manifest = "git"
+exclude = [".gitignore", "*.template.*"]
+[dotfile_groups.codex.entries]
+"~/.codex/config.toml" = { source = "config.template.toml", mode = "copy", permissions = "0600", create_if_missing = true }
+
+[dotfile_groups.config]
+target = "~/.config"
+manifest = "git"
+exclude = [".gitignore"]
+
+[dotfile_groups."emacs.d"]
+target = "~/.emacs.d"
+manifest = "git"
+exclude = [".gitignore"]
+
+[dotfile_groups.gemini]
+target = "~/.gemini"
+manifest = "git"
+exclude = [".gitignore", "*.template.*"]
+[dotfile_groups.gemini.entries]
+"~/.gemini/antigravity-cli/settings.json" = { source = "antigravity-cli/settings.template.json", mode = "copy", permissions = "0600", create_if_missing = true }
+
+[dotfile_groups.gnupg]
+target = "~/.gnupg"
+manifest = "git"
+exclude = [".gitignore"]
+
+[dotfile_groups."zsh.d"]
+target = "~/.zsh.d"
+manifest = "git"
+exclude = [".gitignore"]
+
+[bootstrap.hooks]
+# 旧方式のディレクトリごとのリンクが残ったまま apply すると、リンクが実ディレクトリに置き換わり、
+# 認証情報や履歴がリポジトリ側に取り残されるので止める
+pre-dotfiles = '''
+repo=$(cd '{{config_root}}' && pwd -P)
+linked=""
+linked_as_directory=agents
+for src in "$repo"/DOT_LINK_TARGET/*/; do
+  name=$(basename "$src")
+  [ "$name" != "$linked_as_directory" ] && [ -L "$HOME/.$name" ] || continue
+  case "$(cd "$HOME/.$name" 2>/dev/null && pwd -P)" in
+    "$repo"/*) linked="$linked $name" ;;
+  esac
+done
+if [ -n "$linked" ]; then
+  echo "次の ~/.<name> はリポジトリへのディレクトリリンクのままです:$linked" >&2
+  echo "先に移行してください: /bin/bash $repo/.migrate-to-mise.sh$linked" >&2
+  exit 1
+fi
+# mise に作らせると 755 になり gpg が警告する
+if [ ! -L "$HOME/.gnupg" ]; then
+  mkdir -p "$HOME/.gnupg"
+  chmod 700 "$HOME/.gnupg"
+fi
+'''

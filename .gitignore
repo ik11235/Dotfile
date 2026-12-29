@@ -9,3 +9,9 @@ DOT_LINK_TARGET/config/fisher/
 
 # Claude Code が実行時に生成する rm ガード（マシン固有の一時物）
 DOT_LINK_TARGET/claude/rm-guard/
+
+# mise のマシン固有の指定（公開しない）
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
+Brewfile.local
