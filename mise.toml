@@ -1,0 +1,39 @@
+min_version = "2026.12.21"
+
+[dotfiles]
+"~/.Brewfile" = "DOT_LINK_TARGET/Brewfile"
+"~/.agents" = "DOT_LINK_TARGET/agents"
+"~/.aspell.conf" = "DOT_LINK_TARGET/aspell.conf"
+"~/.bin" = "DOT_LINK_TARGET/bin"
+"~/.claude" = "DOT_LINK_TARGET/claude"
+"~/.codex" = "DOT_LINK_TARGET/codex"
+"~/.config" = "DOT_LINK_TARGET/config"
+"~/.curlrc" = "DOT_LINK_TARGET/curlrc"
+"~/.emacs.d" = "DOT_LINK_TARGET/emacs.d"
+"~/.gemini" = "DOT_LINK_TARGET/gemini"
+# 鍵をリポジトリの外に置くため、~/.gnupg はディレクトリごとリンクしない
+"~/.gnupg/common.conf" = "DOT_LINK_TARGET/gnupg/common.conf"
+"~/.gnupg/gpg-agent.conf" = "DOT_LINK_TARGET/gnupg/gpg-agent.conf"
+"~/.psqlrc" = "DOT_LINK_TARGET/psqlrc"
+"~/.textlintrc" = "DOT_LINK_TARGET/textlintrc"
+"~/.tmux.conf" = "DOT_LINK_TARGET/tmux.conf"
+"~/.zlogin" = "DOT_LINK_TARGET/zlogin"
+"~/.zlogout" = "DOT_LINK_TARGET/zlogout"
+"~/.zprofile" = "DOT_LINK_TARGET/zprofile"
+"~/.zsh.d" = "DOT_LINK_TARGET/zsh.d"
+"~/.zshenv" = "DOT_LINK_TARGET/zshenv"
+"~/.zshrc" = "DOT_LINK_TARGET/zshrc"
+
+[bootstrap.hooks]
+pre-dotfiles = '''
+set -eu
+if [ -L "$HOME/.gnupg" ]; then
+  echo "~/.gnupg がリンクになっています。実ディレクトリにしてから実行してください" >&2
+  exit 1
+fi
+# mise に作らせると 755 になり gpg が警告する
+mkdir -p "$HOME/.gnupg"
+chmod 700 "$HOME/.gnupg"
+# ディレクトリリンクの中への配置は mise が衝突として拒否するため、テンプレートはスクリプトでコピーする
+/bin/bash '{{config_root}}/.copy_template.sh'
+'''

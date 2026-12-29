@@ -35,6 +35,29 @@ dotfile
   - `rex` スキルと `~/.claude/settings.json` の SessionStart フック（`rex __internal session-start …`）は `rex skill setup` が生成したもの。`skills` CLI の管理外（ロックに載らず週次更新の対象外）で、削除は `rex skill remove`。スキル本体は Rex CLI のガイドを呼ぶだけの stub なので Rex の更新に追従不要。Rex が無い環境ではフックは何もせず終わる。別マシンで `rex skill setup` を再実行したらフックが重複していないか diff を確認する
 - その他: `.editorconfig`, direnv, Brewfile (macOS)
 
+# mise による dotfile 管理（移行中）
+
+`mise.toml`（リポジトリ直下）が、何をどこへリンクするかの一覧（mise 2026.12.21 以上）。`~/.claude` や `~/.config` などはディレクトリごとリンクするため、アプリや手元での変更はそのまま `git diff` に出る。`~/.gnupg` だけは鍵をリポジトリの外に置くため、実ディレクトリにして設定ファイルだけをリンクする。`init.sh` は次の段階まで従来のリンクスクリプトを使う。
+
+```shell
+cd ~/ghq/github.com/ik11235/Dotfile
+mise trust      # checkout ごとに1回だけ必要
+mise dot status # 差分の確認
+mise dot apply  # 反映
+```
+
+リンク先に別の実ファイルや実ディレクトリがあると、`mise dot apply` は上書きせずに止まる。
+
+`~/.claude` と `~/.config` の直下は、`.gitignore` で許可したものだけが git 管理の対象になる。新しいアプリの設定を管理するときは、`DOT_LINK_TARGET/config/.gitignore` に許可の行を足す。
+
+## マシンごとのファイル
+
+次のファイルは git 管理の対象外。
+
+- `mise.local.toml` / `mise.<env>.local.toml` — そのマシンだけの mise の指定
+- `.miserc.local.toml` — そのマシンで使う mise の environment の指定
+- `Brewfile.local` — そのマシンだけの Homebrew パッケージ（`brew bundle --file=Brewfile.local` で入れる）
+
 # インストール
 
 推奨: `ghq` 経由で `~/ghq/github.com/ik11235/Dotfile` に配置する。
@@ -86,4 +109,5 @@ git clone https://github.com/ik11235/Dotfile.git ~/ghq/github.com/ik11235/Dotfil
 
 - `shellscript-syntax-check` — `bash -n` / `zsh -n` / `fish -n` / `shellcheck` で dotfile 内のシェルを検証
 - `actionlint` — GitHub Actions workflow 自体を lint
+- `mise-dotfiles` — `.github/scripts/test-mise-dotfiles.sh` を Linux と macOS で実行し、`mise.toml` と `.gitignore` の振る舞いを検証する（手元でも同じスクリプトを実行できる）
 - `yamllint` — workflow、`dependabot.yml`、`DOT_LINK_TARGET/config/gh/config.yml`、`DOT_LINK_TARGET/config/gh-dash/config.yml` を lint (`.yamllint.yml` でルール設定)

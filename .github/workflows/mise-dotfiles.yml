@@ -1,0 +1,28 @@
+name: mise-dotfiles
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          min_version: 2026.12.21
+          install: false
+
+      - name: Test mise dotfiles
+        run: ./.github/scripts/test-mise-dotfiles.sh

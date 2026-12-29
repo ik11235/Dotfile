@@ -1,54 +1,11 @@
-/.last-cleanup
-/.fewer-permission-prompts-last-run
-/.credentials.json
-/backups/
-/cache/
-/daemon/
-/daemon.log
-/daemon.lock
-/daemon.status.json
-/debug/
-/downloads/
-/file-history/
-/history.jsonl
-/ide/
-/jobs/
-/mcp-needs-auth-cache.json
-/paste-cache/
-/plans/
-/plugins/
-/projects/
-/rate-limits-state.json
-/scripts/
-/session-env/
-/sessions/
-/shell-snapshots/
-/stats-cache.json
-/statsig/
-/tasks/
-/telemetry/
-/todos/
+# ~/.claude には認証情報・履歴・実行時状態が増え続けるため、管理するものだけを許可する
+/*
+!/.gitignore
+!/CLAUDE.md
+!/agents/
+!/rules/
+!/settings.json
+!/skills
+!/statusline-command.sh
 
-# Skill workspaces (runtime-generated)
-/skills/*-workspace/
-
-# Runtime artifacts
-__pycache__/
 *.bak
-
-# Claude Code の実行時状態（同期時刻・ポリシーのスタンプ・MCP 判定キャッシュ）
-/state/
-/feedback/
-# サーバーから同期されるポリシー・リモート設定とその付随ファイル
-# (本体 / .stamp.json / .synced-at / .signature.json / .signature-iat.json) をまとめて除外
-/policy-limits.json*
-/remote-settings.json*
-
-# サブエージェントの永続メモリ（調査内容を含むため commit しない）
-/agent-memory/
-
-# pstack Orchestrate の実行時状態（brief・レビューコメントを含むため commit しない）
-/orchestrate/
-
-# /buddy のコレクション（アカウント ID を含むため commit しない）
-/cc-plugin-buddy/
