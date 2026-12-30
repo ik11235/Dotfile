@@ -1,4 +1,3 @@
-tap "homebrew/command-not-found"
 tap "ynqa/tap"
 tap "yt-dlp/taps"
 # Static analysis and lint tool, for (ba)sh scripts
@@ -123,8 +122,6 @@ cask "android-file-transfer"
 cask "android-platform-tools"
 # Terminal interface for Antigravity agents
 cask "antigravity-cli"
-# Chromium based browser
-cask "arc"
 # Audio utility
 cask "background-music"
 # App for managing battery charging. (Also installs a CLI on first use.)
@@ -169,7 +166,6 @@ cask "jetbrains-toolbox"
 cask "jordanbaird-ice"
 # Password manager app
 cask "keepassxc"
-cask "kindle"
 # Software for Loupedeck consoles
 cask "loupedeck"
 # Open-source software for live streaming and screen recording
@@ -186,7 +182,6 @@ cask "raycast"
 cask "rex-app", pin: true
 # MySQL/MariaDB database management
 cask "sequel-ace"
-cask "skitch"
 # Team communication and collaboration software
 cask "slack@beta"
 # Video game digital distribution service
