@@ -100,7 +100,17 @@
       "Bash(gh pr merge * -s*)",
       "Bash(gh pr merge * -r*)",
       "Bash(gh pr merge -s*)",
-      "Bash(gh pr merge -r*)"
+      "Bash(gh pr merge -r*)",
+      "Bash(rtk git commit *)",
+      "Bash(rtk git push *)",
+      "Bash(rtk curl *)",
+      "Bash(rtk wget *)",
+      "Bash(rtk gh pr merge *--squash*)",
+      "Bash(rtk gh pr merge *--rebase*)",
+      "Bash(rtk gh pr merge * -s*)",
+      "Bash(rtk gh pr merge * -r*)",
+      "Bash(rtk gh pr merge -s*)",
+      "Bash(rtk gh pr merge -r*)"
     ],
     "defaultMode": "auto"
   },
