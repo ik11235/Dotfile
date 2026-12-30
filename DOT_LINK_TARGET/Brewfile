@@ -80,6 +80,8 @@ brew "peco"
 brew "pinentry-mac"
 # PNG image optimizing utility
 brew "pngquant"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
 # Perl-powered file rename script with many helpful built-ins
 brew "rename"
 # CLI proxy to minimize LLM token consumption
@@ -108,8 +110,6 @@ brew "watchman"
 brew "wget"
 # Port of OpenAI's Whisper model in C/C++
 brew "whisper.cpp"
-# PDF viewer
-brew "xpdf"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
 # JSON navigator and interactive filter leveraging jq
