@@ -4,8 +4,6 @@ tap "yt-dlp/taps"
 brew "shellcheck"
 # Download with resuming and segmented downloading
 brew "aria2"
-# Spell checker with better logic than ispell
-brew "aspell"
 # Automatically restart SSH sessions and tunnels
 brew "autossh"
 # Official Amazon AWS command-line interface
