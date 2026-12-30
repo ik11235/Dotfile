@@ -4,7 +4,8 @@
 ブランチ作業は git worktree で行う方針のため、git switch / git checkout <branch>
 （-b・-B・--detach を含む）がメインの working tree に向いていたら exit 2 で拒否する。
 git checkout -- <file> や git checkout <ref> -- <file> のファイル復元は通す。
-RTK フックが書き換えた後の `rtk git ...` / `rtk proxy git ...` も判定する。
+RTK フックが書き換えた後の `rtk git ...` や、`rtk bypass git ...`・`command git ...`・
+`env git ...` も判定する。
 """
 import json
 import os
@@ -60,13 +61,14 @@ def segments(command):
 
 def find_violation(command, cwd):
     for words in segments(command):
-        # 先頭の環境変数代入と rtk / rtk proxy を外す
-        while words and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", words[0]):
-            words.pop(0)
-        if words[:2] == ["rtk", "proxy"]:
-            words = words[2:]
-        elif words[:1] == ["rtk"]:
-            words = words[1:]
+        # 先頭の環境変数代入・command・env・rtk（proxy / bypass つきも）を、重なっていても外す
+        while words:
+            if words[0] in ("command", "env") or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", words[0]):
+                words = words[1:]
+            elif words[0] == "rtk":
+                words = words[2:] if words[1:2] in (["proxy"], ["bypass"]) else words[1:]
+            else:
+                break
         if not words or os.path.basename(words[0]) != "git":
             continue
         dir_ = cwd
