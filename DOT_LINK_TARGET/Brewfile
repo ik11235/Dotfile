@@ -136,8 +136,6 @@ cask "calibre"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
-# AI code review CLI
-cask "coderabbit"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
 # Agentic IDE with AI agent command center
