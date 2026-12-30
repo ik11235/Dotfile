@@ -132,8 +132,6 @@ cask "betterdisplay"
 cask "brave-browser"
 # E-books management software
 cask "calibre"
-# Anthropic's official Claude AI desktop app
-cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
 # OpenAI's coding agent that runs in your terminal
